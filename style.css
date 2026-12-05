@@ -1,0 +1,16 @@
+:root{color-scheme:dark;font:100%/1.65 system-ui,sans-serif;background:#000;color:#f0f0f0}
+*{box-sizing:border-box}body{margin:0}a{color:inherit;text-underline-offset:.24em}
+a:hover{color:#34d374}a:focus-visible{outline:2px solid #34d374;outline-offset:4px}
+.bar,.wrap{width:min(70rem,calc(100% - 3rem));margin-inline:auto}.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.25rem}
+header.bar{border-bottom:1px solid #333}footer.bar{border-top:1px solid #333;color:#bcbcbc;font-size:.94rem}
+.brand{display:flex;align-items:center;gap:.75rem;text-decoration:none;font:bold 1.4rem ui-monospace,monospace}.brand img,img{image-rendering:pixelated}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(1.5rem,5vw,4rem);padding-block:clamp(2.5rem,8vw,6rem)}
+h1,h2,dt{font-family:ui-monospace,Consolas,monospace;line-height:1.15}h1{font-size:clamp(2.2rem,5vw,4.5rem);letter-spacing:-.05em;margin:0 0 1rem}
+h2{font-size:clamp(1.4rem,3vw,2rem);margin:0 0 1rem}p{max-width:65ch}p,.features dd{color:#c8c8c8}.lead{font-size:1.2rem;color:#f0f0f0}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin-top:1.5rem}.button{display:inline-block;border:1px solid #e8e8e8;background:#e8e8e8;color:#090909;padding:.55rem .85rem;text-decoration:none;font-weight:650}.button:hover{background:#fff;color:#090909}
+figure{margin:0;border:1px solid #3c3c3c;padding:1rem;background:#050505}figure img{display:block;width:100%;height:auto}figcaption,.meta{font-size:.9rem;color:#aaa;margin-top:.75rem}
+.hero~section{border-top:1px solid #323232;padding-block:2rem}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}.features dt{font-size:1.15rem;font-weight:700}.features dd{margin:.5rem 0 0}
+.policy{max-width:46rem;padding-block:3rem}.policy h1{font-size:clamp(2rem,5vw,3.5rem)}.policy h2{margin-top:2rem}.policy li+li{margin-top:.65rem}code{font-size:.95em;overflow-wrap:anywhere}
+.skip{position:absolute;left:.5rem;top:.5rem;padding:.5rem;background:#000;transform:translateY(-200%)}.skip:focus{transform:none}
+@media(max-width:740px){.hero{grid-template-columns:1fr}.features{grid-template-columns:1fr}.bar,.wrap{width:calc(100% - 2rem)}}
+

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Como o Krono armazena dados localmente e usa o Google Drive para cópias de segurança opcionais.">
+  <title>Política de Privacidade · Krono</title>
+  <link rel="icon" href="./marca.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir ao conteúdo</a>
+  <header class="bar">
+    <a class="brand" href="./"><img src="./marca.png" alt="" width="36" height="36"> Krono</a>
+    <a href="./privacidade.html">Privacidade</a>
+  </header>
+  <main id="conteudo" class="wrap policy">
+    <h1>Política de privacidade</h1>
+    <p class="meta">Atualizada em 4 de dezembro de 2026.</p>
+    <p>Esta política descreve como o Krono, projeto pessoal mantido por gusynth, trata dados no aplicativo e na integração opcional com o Google Drive.</p>
+    <h2>Dados do aplicativo</h2>
+    <p>O Krono guarda no seu computador os registros de foco e pausas, o histórico de hábitos, metas, preferências e os dados opcionais do perfil. O texto que você inserir como intenção de foco, o nome do perfil e o avatar escolhido podem fazer parte de uma cópia da base local.</p>
+    <h2>Permissão do Google Drive</h2>
+    <p>Quando você conecta sua conta, a autorização ocorre no navegador, em uma página do Google. O Krono solicita a permissão <code>drive.file</code> para criar, identificar, atualizar e baixar as cópias de segurança do próprio aplicativo. Essa permissão é limitada a arquivos do aplicativo ou a arquivos que você autorizar especificamente. O fluxo do Krono lista as cópias que ele reconhece como backups.</p>
+    <p>Para listar e revisar uma cópia, o Krono usa o identificador do arquivo, o nome, o tamanho, a data da última alteração e metadados da cópia, como o identificador da instalação e a verificação de integridade. O token de autorização fica no cofre de credenciais do sistema operacional, separado da base local e dos backups.</p>
+    <h2>Envio, armazenamento e compartilhamento</h2>
+    <p>O Krono envia cópias diretamente ao Google Drive com conexão HTTPS. O mantenedor não recebe os arquivos nem as credenciais. Os dados recebidos da API do Google são usados para oferecer o recurso de backup e restauração. O Krono não vende esses dados nem os usa para publicidade.</p>
+    <p>O backup é um arquivo <code>.krono-backup</code> sem senha própria. Ele fica no seu Google Drive e o Krono atualiza uma cópia por instalação. Cópias de outras instalações permanecem até você apagá-las. A restauração exige sua confirmação antes de substituir a base local.</p>
+    <p>O uso de informações recebidas das APIs do Google pelo Krono segue a política de dados da API do Google, incluindo as regras de uso limitado. <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de dados das APIs do Google</a>.</p>
+    <h2>Desconectar e apagar dados</h2>
+    <ul>
+      <li>Em <strong>Backup → Desconectar</strong>, o Krono remove a credencial do cofre deste dispositivo e interrompe os envios e buscas automáticos. Isso não apaga os arquivos do Drive.</li>
+      <li>Você pode revogar a permissão do Krono na seção de conexões com terceiros da sua conta Google. <a href="https://myaccount.google.com/connections">Gerenciar conexões na conta Google</a>.</li>
+      <li>Para excluir cópias na nuvem, apague os arquivos <code>.krono-backup</code> no seu Drive e remova-os da lixeira se quiser exclusão imediata. Os arquivos locais que você exportou são gerenciados separadamente.</li>
+    </ul>
+    <h2>Contato</h2>
+    <p>Para dúvidas sobre privacidade, abra uma questão no repositório do Krono sem anexar backups, credenciais ou dados pessoais. As questões são públicas. <a href="https://github.com/gusynth/Krono/issues">Suporte do Krono</a>.</p>
+  </main>
+  <footer class="bar">
+    <span>Krono · Projeto pessoal de gusynth</span>
+    <a href="https://github.com/gusynth/Krono/issues">Suporte no GitHub</a>
+  </footer>
+</body>
+</html>
