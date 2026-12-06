@@ -3,50 +3,572 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Krono é um projeto pessoal de foco, hábitos e revisão de estudos para desktop.">
-  <title>Krono · Pomodoro para desktop</title>
-  <link rel="icon" href="./marca.png">
-  <link rel="stylesheet" href="./style.css">
+  <meta name="description" content="krono é um aplicativo desktop gratuito de foco, hábitos e revisão de estudos com estética 16-bit gótica e terminal.">
+  <title>krono · foco, hábitos e rotina de estudos para desktop</title>
+  <link rel="icon" href="./assets/favicon-k.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/fonts.css">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/shell.css">
+  <script defer src="./js/a11y.js"></script>
+  <script defer src="./js/icons-and-logos.js"></script>
+  <script defer src="./js/particles.js"></script>
+  <script defer src="./js/timer.js"></script>
+  <script defer src="./js/shell.js"></script>
+  <script defer src="./js/terminal.js"></script>
 </head>
 <body>
-  <a class="skip" href="#conteudo">Ir ao conteúdo</a>
-  <header class="bar">
-    <a class="brand" href="./"><img src="./marca.png" alt="" width="36" height="36"> Krono</a>
-    <a href="./privacidade.html">Privacidade</a>
-  </header>
-  <main id="conteudo" class="wrap">
-    <section class="hero">
-      <div>
-        <h1>Estude no seu ritmo.</h1>
-        <p class="lead">Krono é um Pomodoro para desktop que reúne seu tempo de foco, seus hábitos e a revisão dos estudos.</p>
-        <p>Criei o Krono para organizar meus estudos de programação e compartilhar uma ferramenta que também possa ajudar quem estuda ou precisa de um Pomodoro no PC.</p>
-        <div class="actions">
-          <a class="button" href="https://github.com/gusynth/Krono/releases">Ver versões disponíveis</a>
-          <a href="https://github.com/gusynth/Krono">Ver o código</a>
+  <a class="skip-link" href="#conteudo">pular para o conteúdo</a>
+
+  <canvas id="gothic-bg" class="gothic-bg" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="header-brand" href="#topo" aria-label="krono início">
+        <canvas class="pixel-wordmark" data-krono-wordmark data-pixel-size="2" aria-label="krono"></canvas>
+      </a>
+
+      <nav class="header-nav" aria-label="navegação principal">
+        <a href="#krono-shell" data-jump-tab="focus">preview 1:1</a>
+        <a href="#krono-shell" data-jump-tab="routine">como ajuda</a>
+        <a href="#krono-shell" data-jump-tab="origem">origem.sh</a>
+        <a href="./privacidade.html">privacidade</a>
+        <a href="https://github.com/gusynth/Krono" target="_blank" rel="noopener noreferrer">github</a>
+      </nav>
+
+      <div class="header-right">
+        <button
+          id="settings-btn"
+          class="settings-trigger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="settings-popover"
+        >
+          <span data-pixel-icon="settings" data-size="12"></span>
+          <span>ajustes</span>
+        </button>
+
+        <div id="settings-popover" class="settings-popover" role="dialog" aria-label="ajustes de acessibilidade e desempenho" hidden>
+          <div class="settings-popover-head">
+            <strong>ajustes de tela</strong>
+            <span>esc fecha</span>
+          </div>
+
+          <button id="sw-motion" class="pixel-switch" type="button" role="switch" aria-checked="false">
+            <span>reduzir movimento</span>
+            <span class="pixel-switch-track" aria-hidden="true"></span>
+          </button>
+
+          <button id="sw-particles" class="pixel-switch" type="button" role="switch" aria-checked="true">
+            <span>partículas 16-bit</span>
+            <span class="pixel-switch-track" aria-hidden="true"></span>
+          </button>
+
+          <button id="sw-contrast" class="pixel-switch" type="button" role="switch" aria-checked="false">
+            <span>alto contraste</span>
+            <span class="pixel-switch-track" aria-hidden="true"></span>
+          </button>
+
+          <button id="sw-sound" class="pixel-switch" type="button" role="switch" aria-checked="false">
+            <span>som retrô do timer</span>
+            <span class="pixel-switch-track" aria-hidden="true"></span>
+          </button>
+
+          <p id="settings-perf-note" class="settings-note" data-throttled="false">
+            trava em 30fps e alivia sozinho se o pc ficar lento.
+          </p>
         </div>
       </div>
-      <figure>
-        <img src="./foco.png" alt="Prévia do Krono com um temporizador de 25 minutos e o botão Iniciar foco" width="720" height="583">
-        <figcaption>Interface da versão em desenvolvimento.</figcaption>
-      </figure>
+    </div>
+    <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+  </header>
+
+  <main id="conteudo">
+    <section id="topo" class="hero-section" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-logo-cluster">
+          <button
+            id="hero-k-crest"
+            class="hero-k-crest"
+            type="button"
+            aria-label="monograma k do krono"
+          >
+            <span data-krono-kmark data-size="33"></span>
+          </button>
+
+          <button class="hero-wordmark-btn" type="button" aria-label="krono">
+            <canvas
+              id="hero-wordmark"
+              class="pixel-wordmark hero-wordmark-canvas"
+              data-krono-wordmark
+              data-pixel-size="7"
+              aria-label="krono"
+            ></canvas>
+          </button>
+        </div>
+
+        <p class="hero-kicker">pomodoro offline para qualquer estudante no pc</p>
+
+        <div class="hero-copy">
+          <h1 id="hero-title" class="hero-title">foco para a sua <span>rotina de estudos.</span></h1>
+          <p class="hero-lead">
+            criado para estudar sem abas te puxando para fora. junte blocos de foco, hábitos diários e revisão real do seu tempo, com visual 16-bit gótico direto no computador.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-bone" href="https://github.com/gusynth/Krono/releases" target="_blank" rel="noopener noreferrer">
+            baixar para windows · v1.1.96
+          </a>
+          <a class="btn btn-green" href="#krono-shell" data-jump-tab="focus">
+            testar o cronômetro ↓
+          </a>
+        </div>
+
+        <div class="install-terminal" aria-label="comandos de código fonte e instalação linux">
+          <div class="install-tabs">
+            <div class="install-tab-group" role="group" aria-label="modo de instalação">
+              <button class="install-tab" type="button" data-install-tab="source" aria-pressed="true">código fonte</button>
+              <button class="install-tab" type="button" data-install-tab="linux" aria-pressed="false">build linux</button>
+            </div>
+            <span class="install-meta">código aberto · rust + tauri</span>
+          </div>
+          <div class="install-cmd-row">
+            <pre class="install-cmd-code"><span class="prompt-char">$</span><span id="install-cmd-text">git clone https://github.com/gusynth/Krono.git</span></pre>
+            <button id="install-copy-btn" class="install-copy-btn" type="button">copiar</button>
+          </div>
+        </div>
+      </div>
     </section>
-    <section aria-labelledby="rotina">
-      <h2 id="rotina">Do foco à revisão</h2>
-      <dl class="features">
-        <div><dt>Foco</dt><dd>Escolha seus tempos de estudo e descanso e acompanhe a sessão pelo mini timer.</dd></div>
-        <div><dt>Hábitos</dt><dd>Registre o que fez hoje e vincule sessões aos hábitos de tempo.</dd></div>
-        <div><dt>Produção</dt><dd>Revise sessões concluídas, veja quanto tempo estudou e acompanhe suas metas.</dd></div>
-      </dl>
+
+    <section id="krono-shell" class="workspace-section" aria-labelledby="shell-section-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-title-group">
+            <div class="section-heading-row">
+              <span class="heading-sigil" data-pixel-icon="focus" data-size="18"></span>
+              <h2 id="shell-section-title">explore por dentro do krono</h2>
+            </div>
+            <p class="section-subtitle">
+              preview interativo quase fiel do relógio, hábitos, revisão e da história do app. embora seja interativo, a versão final do software para desktop é diferente e mais completa.
+            </p>
+          </div>
+
+          <div class="shortcut-strip" aria-label="atalhos de teclado neste preview">
+            <span><kbd class="kbd-tag">1..5</kbd> trocar aba</span>
+            <span><kbd class="kbd-tag">espaço</kbd> iniciar/pausar</span>
+            <span><kbd class="kbd-tag">b</kbd> recolher barra</span>
+          </div>
+        </div>
+
+        <div id="krono-window" class="krono-window" data-collapsed="false">
+          <span class="frame-corner tl" aria-hidden="true"></span>
+          <span class="frame-corner tr" aria-hidden="true"></span>
+          <span class="frame-corner bl" aria-hidden="true"></span>
+          <span class="frame-corner br" aria-hidden="true"></span>
+
+          <div class="window-titlebar">
+            <div class="window-titlebar-left">
+              <span class="window-status-dot" aria-hidden="true"></span>
+              <span>krono :: preview interativo (versão desktop final difere)</span>
+            </div>
+            <div class="window-titlebar-right">
+              <button id="collapse-sidebar-btn" class="collapse-btn" type="button" aria-expanded="true">
+                [«] recolher
+              </button>
+              <div class="window-glyphs" aria-hidden="true">
+                <span>_</span>
+                <span>□</span>
+                <span>×</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="shell-grid">
+            <aside class="shell-sidebar" aria-label="navegação interna do krono">
+              <div class="shell-brand-slot">
+                <canvas class="pixel-wordmark" data-krono-wordmark data-pixel-size="3" aria-label="krono"></canvas>
+                <span class="sidebar-k-only" data-krono-kmark data-size="22"></span>
+              </div>
+
+              <nav class="shell-nav" role="tablist" aria-label="abas do aplicativo">
+                <button class="shell-nav-btn" type="button" role="tab" data-tab="focus" aria-selected="true">
+                  <span class="shell-nav-icon" data-nav-object="focus"></span>
+                  <span class="shell-nav-label">foco</span>
+                  <span class="shell-nav-key">[1]</span>
+                </button>
+                <button class="shell-nav-btn" type="button" role="tab" data-tab="routine" aria-selected="false">
+                  <span class="shell-nav-icon" data-nav-object="routine"></span>
+                  <span class="shell-nav-label">dia a dia</span>
+                  <span class="shell-nav-key">[2]</span>
+                </button>
+                <button class="shell-nav-btn" type="button" role="tab" data-tab="habits" aria-selected="false">
+                  <span class="shell-nav-icon" data-nav-object="habits"></span>
+                  <span class="shell-nav-label">hábitos</span>
+                  <span class="shell-nav-key">[3]</span>
+                </button>
+                <button class="shell-nav-btn" type="button" role="tab" data-tab="production" aria-selected="false">
+                  <span class="shell-nav-icon" data-nav-object="production"></span>
+                  <span class="shell-nav-label">produção</span>
+                  <span class="shell-nav-key">[4]</span>
+                </button>
+                <button class="shell-nav-btn" type="button" role="tab" data-tab="origem" aria-selected="false">
+                  <span class="shell-nav-icon" data-nav-object="origem"></span>
+                  <span class="shell-nav-label">origem.sh</span>
+                  <span class="shell-nav-key">[5]</span>
+                </button>
+              </nav>
+
+              <div class="sidebar-foot">
+                <span>estado: <strong>100% offline</strong></span>
+                <span>versão: <strong>v1.1.96</strong></span>
+              </div>
+            </aside>
+
+            <div class="shell-stage">
+              <!-- ABA 1: FOCO -->
+              <div class="shell-panel" role="tabpanel" data-panel="focus">
+                <div class="panel-header">
+                  <div class="panel-heading">
+                    <span class="heading-sigil" data-pixel-icon="focus" data-size="16"></span>
+                    <h3>foco</h3>
+                  </div>
+                  <span class="panel-tag">preview interativo · quase fiel ao app</span>
+                </div>
+
+                <div id="focus-workspace" class="focus-workspace" data-phase="focus">
+                  <div class="clean-mode-row">
+                    <div class="clean-modes" role="group" aria-label="etapa do pomodoro">
+                      <button type="button" data-phase-select="focus" aria-pressed="true">foco</button>
+                      <button type="button" data-phase-select="short-break" aria-pressed="false">pausa curta</button>
+                      <button type="button" data-phase-select="long-break" aria-pressed="false">pausa longa</button>
+                      <button type="button" data-phase-select="free" aria-pressed="false">livre</button>
+                    </div>
+
+                    <div class="focus-quick-tools">
+                      <button type="button" class="tool-chip" data-preset-select="p25" aria-pressed="true">25/5</button>
+                      <button type="button" class="tool-chip" data-preset-select="p50" aria-pressed="false">50/10</button>
+                      <button id="timer-quick10-btn" type="button" class="tool-chip" data-preset-select="quick10" aria-pressed="false">simular 10s</button>
+                      <button id="timer-mini-btn" type="button" class="tool-chip" aria-pressed="false">
+                        <span data-pixel-icon="minimize" data-size="12"></span>
+                        <span>mini timer</span>
+                      </button>
+                      <button id="focus-sound-btn" type="button" class="tool-chip" aria-pressed="false">som: desligado</button>
+                    </div>
+                  </div>
+
+                  <div class="focus-intention-box single-border-box">
+                    <label for="focus-intention-input">meta agora &gt;</label>
+                    <input
+                      id="focus-intention-input"
+                      class="focus-intention-input single-border-input"
+                      type="text"
+                      maxlength="72"
+                      placeholder="ex: ler 15 páginas, resolver exercícios, revisar inglês..."
+                    >
+                  </div>
+
+                  <div
+                    id="chronos-astrolabe-wrap"
+                    class="chronos-astrolabe-wrap"
+                    data-running="false"
+                    data-rest="false"
+                    data-free="false"
+                    data-completed="false"
+                  >
+                    <div id="chronos-pixel-frame" class="chronos-pixel-frame">
+                      <span class="frame-corner tl" aria-hidden="true"></span>
+                      <span class="frame-corner tr" aria-hidden="true"></span>
+                      <span class="frame-corner bl" aria-hidden="true"></span>
+                      <span class="frame-corner br" aria-hidden="true"></span>
+
+                      <div class="chronos-frame-header" aria-hidden="true">
+                        <span id="chronos-frame-tag">krono.sys</span>
+                        <span class="chronos-frame-indicator">
+                          <span id="chronos-hourglass-slot"></span>
+                          <span id="chronos-frame-state" class="chronos-frame-state">idle</span>
+                        </span>
+                      </div>
+
+                      <div class="clean-time">
+                        <span id="timer-phase-label" class="time-label">tempo de foco</span>
+                        <span id="timer-sr-text" class="sr-only" aria-live="off">25:00</span>
+                        <div id="clean-digits" class="clean-digits" aria-hidden="true"></div>
+                        <span id="timer-finish-estimate" class="finish-estimate">bloco de 25 minutos</span>
+                        <span class="time-state" role="status">
+                          <i aria-hidden="true"></i>
+                          <span id="timer-status-text">pronto para iniciar.</span>
+                        </span>
+                      </div>
+
+                      <div id="pixel-seconds-rail" class="pixel-seconds-rail" aria-hidden="true"></div>
+
+                      <div id="pixel-blocks-bar" class="pixel-blocks-bar" aria-hidden="true">
+                        <span class="pixel-free-scanner" hidden></span>
+                      </div>
+                    </div>
+
+                    <ol id="roman-steps" class="roman-steps" aria-label="ciclo de quatro blocos"></ol>
+                  </div>
+
+                  <div class="clean-controls">
+                    <button id="timer-primary-btn" class="btn btn-green btn-primary-timer" type="button">iniciar foco</button>
+                    <button id="timer-reset-btn" class="btn" type="button">reiniciar</button>
+                    <button id="timer-finish-btn" class="btn btn-red" type="button" hidden>encerrar</button>
+                  </div>
+
+                  <div id="mini-timer-preview" class="mini-timer-preview" hidden>
+                    <div class="mini-timer-info">
+                      <span class="mini-timer-badge">:: mini timer flutuante</span>
+                      <span id="mini-timer-note" class="mini-timer-note">fica discreto no canto da tela enquanto você estuda.</span>
+                    </div>
+                    <div id="mini-digits" class="mini-digits" aria-hidden="true"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ABA 2: DIA A DIA -->
+              <div class="shell-panel" role="tabpanel" data-panel="routine" hidden>
+                <div class="panel-header">
+                  <div class="panel-heading">
+                    <span class="heading-sigil" data-pixel-icon="routine" data-size="16"></span>
+                    <h3>como entra no seu dia</h3>
+                  </div>
+                  <span class="panel-tag">para qualquer estudante</span>
+                </div>
+
+                <div class="routine-grid">
+                  <div class="routine-steps" role="tablist" aria-label="etapas da rotina">
+                    <button class="routine-step-btn" type="button" role="tab" data-routine-step="plan" aria-selected="true">
+                      <span class="routine-step-index">01 · antes de começar</span>
+                      <span class="routine-step-title">defina uma meta simples</span>
+                      <span class="routine-step-desc">uma linha do que estudar agora, sem enrolação.</span>
+                    </button>
+                    <button class="routine-step-btn" type="button" role="tab" data-routine-step="during" aria-selected="false">
+                      <span class="routine-step-index">02 · durante o bloco</span>
+                      <span class="routine-step-title">mini timer quieto no canto</span>
+                      <span class="routine-step-desc">acompanha pdf, videoaula, caderno ou exercício.</span>
+                    </button>
+                    <button class="routine-step-btn" type="button" role="tab" data-routine-step="notify" aria-selected="false">
+                      <span class="routine-step-index">03 · fim do tempo</span>
+                      <span class="routine-step-title">aviso que não rouba o teclado</span>
+                      <span class="routine-step-desc">janelinha própria com botão direto para pausar.</span>
+                    </button>
+                    <button class="routine-step-btn" type="button" role="tab" data-routine-step="review" aria-selected="false">
+                      <span class="routine-step-index">04 · fim do dia</span>
+                      <span class="routine-step-title">revisão sem culpa</span>
+                      <span class="routine-step-desc">tudo somado automático no seu computador.</span>
+                    </button>
+                  </div>
+
+                  <div class="routine-stage">
+                    <div class="routine-stage-head">
+                      <span id="routine-stage-tag">01 · antes de estudar</span>
+                      <span>fluxo real</span>
+                    </div>
+                    <h4 id="routine-stage-title">defina um bloco possível</h4>
+                    <p id="routine-stage-text">
+                      sem planilha gigante. você escolhe quanto tempo vai focar, anota o assunto da hora e aperta iniciar.
+                    </p>
+                    <div class="routine-example-box">
+                      <span id="routine-example-label">exemplo real de bloco:</span>
+                      <div id="routine-example-lines"></div>
+                    </div>
+                    <div>
+                      <button id="routine-stage-cta" class="btn btn-green" type="button">testar isso no cronômetro</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ABA 3: HÁBITOS -->
+              <div class="shell-panel" role="tabpanel" data-panel="habits" hidden>
+                <div class="panel-header">
+                  <div class="panel-heading">
+                    <span class="heading-sigil" data-pixel-icon="habits" data-size="16"></span>
+                    <h3>hábitos</h3>
+                  </div>
+                  <span class="panel-tag">preview · clique para marcar e testar</span>
+                </div>
+
+                <div class="habits-toolbar">
+                  <div class="habit-search-box single-border-box">
+                    <span data-pixel-icon="check" data-size="14"></span>
+                    <input
+                      id="habit-search-input"
+                      class="single-border-input"
+                      type="text"
+                      placeholder="filtrar hábitos..."
+                      aria-label="filtrar hábitos"
+                    >
+                  </div>
+                  <div id="habits-meter-text" class="habits-meter">concluídos hoje: <strong>2 / 5</strong></div>
+                </div>
+
+                <ul id="habits-list" class="habits-list" aria-label="lista de hábitos de estudo"></ul>
+
+                <form id="habit-add-form" class="habit-add-form">
+                  <div class="habit-search-box single-border-box">
+                    <input
+                      id="habit-new-input"
+                      class="single-border-input"
+                      type="text"
+                      maxlength="50"
+                      placeholder="adicionar hábito para testar (ex: revisar redação)"
+                      aria-label="novo hábito de estudo"
+                    >
+                  </div>
+                  <button class="btn btn-green" type="submit">adicionar</button>
+                </form>
+              </div>
+
+              <!-- ABA 4: PRODUÇÃO -->
+              <div class="shell-panel" role="tabpanel" data-panel="production" hidden>
+                <div class="panel-header">
+                  <div class="panel-heading">
+                    <span class="heading-sigil" data-pixel-icon="production" data-size="16"></span>
+                    <h3>produção</h3>
+                  </div>
+                  <span class="panel-tag">preview · concluir foco soma aqui</span>
+                </div>
+
+                <dl class="production-metrics">
+                  <div class="metric-card">
+                    <dt>total nos últimos 7 dias</dt>
+                    <dd id="prod-metric-time" class="is-green">8h 20m</dd>
+                  </div>
+                  <div class="metric-card">
+                    <dt>blocos registrados</dt>
+                    <dd id="prod-metric-sessions">13 blocos</dd>
+                  </div>
+                  <div class="metric-card">
+                    <dt>ritmo recente</dt>
+                    <dd id="prod-metric-streak">6 dias seguidos</dd>
+                  </div>
+                </dl>
+
+                <div class="production-split">
+                  <div class="prod-box">
+                    <h4>últimos 7 dias (clique na barra)</h4>
+                    <div id="week-bars" class="week-bars"></div>
+                  </div>
+                  <div class="prod-box">
+                    <h4>constância em 28 dias</h4>
+                    <div id="heatmap-grid" class="heatmap-grid"></div>
+                  </div>
+                </div>
+
+                <div id="prod-day-log" class="day-log-box"></div>
+
+                <div class="privacy-callout" style="margin-top: 14px;">
+                  <span>
+                    tudo fica salvo localmente no seu pc e funciona sem internet. backup no google drive é opcional.
+                  </span>
+                  <a class="btn" href="./privacidade.html">política de privacidade</a>
+                </div>
+              </div>
+
+              <!-- ABA 5: ORIGEM.SH -->
+              <div class="shell-panel" role="tabpanel" data-panel="origem" hidden>
+                <div class="panel-header">
+                  <div class="panel-heading">
+                    <span class="heading-sigil" data-pixel-icon="terminal" data-size="16"></span>
+                    <h3>origem.sh</h3>
+                  </div>
+                  <span class="panel-tag">terminal interativo · história do autor</span>
+                </div>
+
+                <div class="cmd-window">
+                  <div class="cmd-quick-cmds">
+                    <span>clique ou digite:</span>
+                    <button class="cmd-chip" type="button" data-cmd="origem">origem</button>
+                    <button class="cmd-chip" type="button" data-cmd="estudantes">estudantes</button>
+                    <button class="cmd-chip" type="button" data-cmd="recursos">recursos</button>
+                    <button class="cmd-chip" type="button" data-cmd="stack">stack</button>
+                    <button class="cmd-chip" type="button" data-cmd="atalhos">atalhos</button>
+                    <button class="cmd-chip" type="button" data-cmd="ajuda">ajuda</button>
+                    <button class="cmd-chip" type="button" data-cmd="limpar">limpar</button>
+                  </div>
+
+                  <div id="cmd-output" class="cmd-output" aria-live="polite"></div>
+
+                  <form id="cmd-form" class="cmd-input-row">
+                    <label class="cmd-prompt-label" for="cmd-input">krono@pc:~$</label>
+                    <input
+                      id="cmd-input"
+                      class="cmd-input single-border-input"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="digite ajuda, origem, estudantes, stack ou limpar"
+                    >
+                    <button class="btn" type="submit">executar</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
-    <section aria-labelledby="backup">
-      <h2 id="backup">Seus dados, no seu computador</h2>
-      <p>O Krono guarda os registros de estudo localmente. Nas versões que oferecem a integração com o Google Drive, você pode conectar sua conta para guardar uma cópia dos dados e revisar backups de outras instalações. O temporizador e os hábitos funcionam offline.</p>
-      <p><a href="./privacidade.html">Leia a política de privacidade do Krono</a></p>
+
+    <section class="closing-section" aria-labelledby="closing-title">
+      <div class="wrap">
+        <div class="reliquary-frame closing-card">
+          <span class="frame-corner tl" aria-hidden="true"></span>
+          <span class="frame-corner tr" aria-hidden="true"></span>
+          <span class="frame-corner bl" aria-hidden="true"></span>
+          <span class="frame-corner br" aria-hidden="true"></span>
+
+          <div class="closing-copy">
+            <h2 id="closing-title">das minhas sessões para a sua rotina.</h2>
+            <p>
+              uso o krono todos os dias para manter o ritmo. gratuito, código aberto, sem conta obrigatória e leve até em notebooks antigos.
+            </p>
+          </div>
+
+          <div class="closing-actions">
+            <a class="btn btn-bone" href="https://github.com/gusynth/Krono/releases" target="_blank" rel="noopener noreferrer">
+              ver versões no github
+            </a>
+            <a class="btn" href="https://github.com/gusynth/Krono" target="_blank" rel="noopener noreferrer">
+              código fonte
+            </a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
-  <footer class="bar">
-    <span>Krono · Projeto pessoal de gusynth</span>
-    <a href="https://github.com/gusynth/Krono/issues">Suporte no GitHub</a>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>feito por gusynth</span>
+      <div class="footer-links">
+        <a href="./privacidade.html">privacidade</a>
+        <a href="https://github.com/gusynth/Krono/issues" target="_blank" rel="noopener noreferrer">suporte no github</a>
+      </div>
+    </div>
   </footer>
+
+  <!-- HUD de notificação própria (krono-toast) -->
+  <aside id="hud-toast" class="hud-toast-shell" role="status" aria-live="polite" data-phase="focus" hidden>
+    <div class="hud-toast-header">
+      <span>krono.notify</span>
+      <button id="hud-toast-close" class="hud-toast-close" type="button" aria-label="fechar aviso">[×]</button>
+    </div>
+    <div class="hud-toast-body">
+      <div class="hud-toast-icon" data-krono-kmark data-size="22" data-framed="true"></div>
+      <div class="hud-toast-copy">
+        <h4 id="hud-toast-title">foco concluído</h4>
+        <p id="hud-toast-subtitle">pausa pronta para você respirar.</p>
+      </div>
+    </div>
+    <div id="hud-toast-progress" class="hud-toast-progress" aria-hidden="true"></div>
+    <div class="hud-toast-actions">
+      <button id="hud-toast-primary" class="hud-toast-primary" type="button">[iniciar pausa]</button>
+      <button id="hud-toast-open" class="hud-toast-secondary" type="button">[abrir]</button>
+      <button id="hud-toast-ok" class="hud-toast-secondary" type="button">[ok]</button>
+    </div>
+  </aside>
 </body>
 </html>

@@ -3,42 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Como o Krono armazena dados localmente e usa o Google Drive para cópias de segurança opcionais.">
-  <title>Política de Privacidade · Krono</title>
-  <link rel="icon" href="./marca.png">
-  <link rel="stylesheet" href="./style.css">
+  <meta name="description" content="como o krono armazena dados localmente e usa o google drive para cópias de segurança opcionais.">
+  <title>privacidade · krono</title>
+  <link rel="icon" href="./assets/favicon-k.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/fonts.css">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <script defer src="./js/a11y.js"></script>
+  <script defer src="./js/icons-and-logos.js"></script>
+  <script defer src="./js/particles.js"></script>
 </head>
 <body>
-  <a class="skip" href="#conteudo">Ir ao conteúdo</a>
-  <header class="bar">
-    <a class="brand" href="./"><img src="./marca.png" alt="" width="36" height="36"> Krono</a>
-    <a href="./privacidade.html">Privacidade</a>
+  <a class="skip-link" href="#conteudo">pular para o conteúdo</a>
+
+  <canvas id="gothic-bg" class="gothic-bg" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="header-brand" href="./" aria-label="krono início">
+        <canvas class="pixel-wordmark" data-krono-wordmark data-pixel-size="2" aria-label="krono"></canvas>
+      </a>
+
+      <nav class="header-nav" aria-label="navegação principal">
+        <a href="./">início</a>
+        <a href="./#krono-shell">preview 1:1</a>
+        <a href="https://github.com/gusynth/Krono" target="_blank" rel="noopener noreferrer">github</a>
+      </nav>
+
+      <div class="header-right">
+        <button
+          id="settings-btn"
+          class="settings-trigger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="settings-popover"
+        >
+          <span data-pixel-icon="settings" data-size="12"></span>
+          <span>ajustes</span>
+        </button>
+
+        <div id="settings-popover" class="settings-popover" role="dialog" aria-label="ajustes de acessibilidade" hidden>
+          <div class="settings-popover-head">
+            <strong>ajustes de tela</strong>
+            <span>esc fecha</span>
+          </div>
+          <button id="sw-motion" class="pixel-switch" type="button" role="switch" aria-checked="false">
+            <span>reduzir movimento</span>
+            <span class="pixel-switch-track" aria-hidden="true"></span>
+          </button>
+          <button id="sw-particles" class="pixel-switch" type="button" role="switch" aria-checked="true">
+            <span>partículas 16-bit</span>
+            <span class="pixel-switch-track" aria-hidden="true"></span>
+          </button>
+          <button id="sw-contrast" class="pixel-switch" type="button" role="switch" aria-checked="false">
+            <span>alto contraste</span>
+            <span class="pixel-switch-track" aria-hidden="true"></span>
+          </button>
+          <p id="settings-perf-note" class="settings-note" data-throttled="false">
+            trava em 30fps para funcionar bem em notebooks antigos.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
   </header>
-  <main id="conteudo" class="wrap policy">
-    <h1>Política de privacidade</h1>
-    <p class="meta">Atualizada em 4 de dezembro de 2026.</p>
-    <p>Esta política descreve como o Krono, projeto pessoal mantido por gusynth, trata dados no aplicativo e na integração opcional com o Google Drive.</p>
-    <h2>Dados do aplicativo</h2>
-    <p>O Krono guarda no seu computador os registros de foco e pausas, o histórico de hábitos, metas, preferências e os dados opcionais do perfil. O texto que você inserir como intenção de foco, o nome do perfil e o avatar escolhido podem fazer parte de uma cópia da base local.</p>
-    <h2>Permissão do Google Drive</h2>
-    <p>Quando você conecta sua conta, a autorização ocorre no navegador, em uma página do Google. O Krono solicita a permissão <code>drive.file</code> para criar, identificar, atualizar e baixar as cópias de segurança do próprio aplicativo. Essa permissão é limitada a arquivos do aplicativo ou a arquivos que você autorizar especificamente. O fluxo do Krono lista as cópias que ele reconhece como backups.</p>
-    <p>Para listar e revisar uma cópia, o Krono usa o identificador do arquivo, o nome, o tamanho, a data da última alteração e metadados da cópia, como o identificador da instalação e a verificação de integridade. O token de autorização fica no cofre de credenciais do sistema operacional, separado da base local e dos backups.</p>
-    <h2>Envio, armazenamento e compartilhamento</h2>
-    <p>O Krono envia cópias diretamente ao Google Drive com conexão HTTPS. O mantenedor não recebe os arquivos nem as credenciais. Os dados recebidos da API do Google são usados para oferecer o recurso de backup e restauração. O Krono não vende esses dados nem os usa para publicidade.</p>
-    <p>O backup é um arquivo <code>.krono-backup</code> sem senha própria. Ele fica no seu Google Drive e o Krono atualiza uma cópia por instalação. Cópias de outras instalações permanecem até você apagá-las. A restauração exige sua confirmação antes de substituir a base local.</p>
-    <p>O uso de informações recebidas das APIs do Google pelo Krono segue a política de dados da API do Google, incluindo as regras de uso limitado. <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de dados das APIs do Google</a>.</p>
-    <h2>Desconectar e apagar dados</h2>
-    <ul>
-      <li>Em <strong>Backup → Desconectar</strong>, o Krono remove a credencial do cofre deste dispositivo e interrompe os envios e buscas automáticos. Isso não apaga os arquivos do Drive.</li>
-      <li>Você pode revogar a permissão do Krono na seção de conexões com terceiros da sua conta Google. <a href="https://myaccount.google.com/connections">Gerenciar conexões na conta Google</a>.</li>
-      <li>Para excluir cópias na nuvem, apague os arquivos <code>.krono-backup</code> no seu Drive e remova-os da lixeira se quiser exclusão imediata. Os arquivos locais que você exportou são gerenciados separadamente.</li>
-    </ul>
-    <h2>Contato</h2>
-    <p>Para dúvidas sobre privacidade, abra uma questão no repositório do Krono sem anexar backups, credenciais ou dados pessoais. As questões são públicas. <a href="https://github.com/gusynth/Krono/issues">Suporte do Krono</a>.</p>
+
+  <main id="conteudo" class="wrap policy-main">
+    <article class="reliquary-frame policy-shell">
+      <span class="frame-corner tl" aria-hidden="true"></span>
+      <span class="frame-corner tr" aria-hidden="true"></span>
+      <span class="frame-corner bl" aria-hidden="true"></span>
+      <span class="frame-corner br" aria-hidden="true"></span>
+
+      <h1>política de privacidade</h1>
+      <p class="policy-meta">atualizada em 5 de dezembro de 2026.</p>
+      <p>esta política explica como o krono, projeto pessoal mantido por gusynth, trata seus dados no aplicativo e na integração opcional com o google drive.</p>
+
+      <h2>dados do aplicativo</h2>
+      <p>o krono guarda no seu computador os registros de foco e pausas, o histórico de hábitos, metas, preferências e dados opcionais do perfil. o texto que você digitar como meta do bloco, o nome do perfil e o avatar escolhido podem fazer parte de uma cópia da base local.</p>
+
+      <h2>permissão do google drive</h2>
+      <p>quando você conecta sua conta, a autorização acontece no navegador, em uma página do google. o krono pede a permissão <code>drive.file</code> para criar, identificar, atualizar e baixar as cópias de segurança do próprio aplicativo. essa permissão vale apenas para arquivos criados pelo app ou autorizados por você.</p>
+      <p>para listar e revisar uma cópia, o krono lê o identificador do arquivo, o nome, o tamanho, a data da última alteração e metadados da cópia, como o identificador da instalação e a verificação de integridade. o token de autorização fica no cofre de credenciais do sistema operacional, separado da base local e dos backups.</p>
+
+      <h2>envio, armazenamento e compartilhamento</h2>
+      <p>o krono envia cópias direto para o seu google drive por conexão https. o autor do projeto não recebe seus arquivos nem suas credenciais. os dados lidos da api do google servem somente para backup e restauração. o krono não vende dados nem usa publicidade.</p>
+      <p>o backup é um arquivo <code>.krono-backup</code> guardado no seu google drive, e o krono atualiza uma cópia por instalação. cópias de outras instalações ficam lá até você apagar. a restauração pede sua confirmação antes de substituir a base local.</p>
+      <p>o uso de informações recebidas das apis do google segue a política de dados da api do google, incluindo as regras de uso limitado: <a href="https://developers.google.com/terms/api-services-user-data-policy">política de dados das apis do google</a>.</p>
+
+      <h2>desconectar e apagar dados</h2>
+      <ul>
+        <li>em <strong>backup &gt; desconectar</strong>, o krono remove a credencial do cofre deste computador e para os envios e buscas automáticos, sem apagar arquivos do seu drive.</li>
+        <li>você pode revogar o acesso do krono na página de conexões com terceiros da sua conta google: <a href="https://myaccount.google.com/connections">gerenciar conexões na conta google</a>.</li>
+        <li>para remover cópias na nuvem, apague os arquivos <code>.krono-backup</code> no seu drive e limpe a lixeira se quiser exclusão imediata. os arquivos exportados no seu pc são gerenciados direto por você.</li>
+      </ul>
+
+      <h2>contato</h2>
+      <p>se tiver dúvidas sobre privacidade, abra uma issue no repositório do krono sem anexar backups, credenciais ou dados pessoais. as issues são públicas: <a href="https://github.com/gusynth/Krono/issues">suporte do krono no github</a>.</p>
+    </article>
   </main>
-  <footer class="bar">
-    <span>Krono · Projeto pessoal de gusynth</span>
-    <a href="https://github.com/gusynth/Krono/issues">Suporte no GitHub</a>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>feito por gusynth</span>
+      <div class="footer-links">
+        <a href="./">voltar ao início</a>
+        <a href="https://github.com/gusynth/Krono/issues" target="_blank" rel="noopener noreferrer">suporte no github</a>
+      </div>
+    </div>
   </footer>
 </body>
 </html>

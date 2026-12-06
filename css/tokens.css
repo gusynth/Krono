@@ -1,0 +1,396 @@
+/*
+ * Krono :: Tokens do Design System 16-bit Nocturne (Omarchy x Omni x Reliquary)
+ * Paleta estrita do Krono atual (sem tons fora dela) + geometria 100% quadrada.
+ */
+:root {
+  color-scheme: dark;
+
+  --pixel-bg: #000000;
+  --pixel-surface: #050505;
+  --pixel-hover: #101010;
+  --pixel-selected: #141414;
+  --pixel-edge: #222222;
+  --pixel-edge-subtle: #262626;
+  --pixel-edge-strong: #4a4a4a;
+  --pixel-meta: #6e6e6e;
+  --pixel-secondary: #a8a8a8;
+  --pixel-text: #f0f0f0;
+  --pixel-bone: #f5f5f5;
+  --pixel-white: #ffffff;
+
+  --pixel-green: #34d374;
+  --pixel-green-dim: #14532d;
+  --pixel-green-surface: #081f12;
+
+  --pixel-red: #dc2626;
+  --pixel-red-dim: #7f1d1d;
+  --pixel-red-surface: #2a0404;
+
+  --pixel-display: 'Jersey 15', ui-monospace, Consolas, monospace;
+  --pixel-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  --site-max: 1180px;
+  --site-gutter: clamp(20px, 5vw, 56px);
+  --nav-height: 64px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html {
+  background: var(--pixel-bg);
+  color: var(--pixel-text);
+  font-family: var(--pixel-mono);
+  font-size: 15px;
+  line-height: 1.65;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pixel-text) var(--pixel-bg);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--pixel-bg);
+  color: var(--pixel-text);
+  font-family: var(--pixel-mono);
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+section[id] {
+  scroll-margin-top: calc(var(--nav-height) + 16px);
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--pixel-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--pixel-text);
+}
+
+::selection {
+  background: var(--pixel-green);
+  color: var(--pixel-bg);
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+a,
+button,
+input {
+  touch-action: manipulation;
+}
+
+img,
+svg,
+canvas {
+  image-rendering: pixelated;
+}
+
+[data-krono-kmark] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.pixel-k-mark {
+  display: block;
+}
+
+:is(a, button, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--pixel-green);
+  outline-offset: 3px;
+}
+
+/* Inputs dentro de caixas com borda unica nao duplicam outline */
+.single-border-input,
+.single-border-input:focus,
+.single-border-input:focus-visible {
+  outline: none !important;
+  border: 0 !important;
+}
+
+.single-border-box:focus-within {
+  border-color: var(--pixel-text);
+}
+
+/* Tipografia em Jersey 15: font-weight cravado em 400 para evitar blur sintetico */
+h1,
+h2,
+h3,
+h4,
+.display-font {
+  font-family: var(--pixel-display);
+  font-weight: 400 !important;
+  letter-spacing: 0.025em;
+  text-transform: lowercase;
+  line-height: 1.02;
+  margin: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 90;
+  padding: 8px 12px;
+  border: 1px solid var(--pixel-green);
+  background: var(--pixel-bg);
+  color: var(--pixel-green);
+  text-decoration: none;
+  font-size: 13px;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Moldura dupla relicario sombrio (Omni x Black-Metal Reliquary) */
+.reliquary-frame {
+  position: relative;
+  border: 1px solid var(--pixel-text);
+  outline: 1px solid var(--pixel-edge);
+  outline-offset: -5px;
+  background: var(--pixel-surface);
+}
+
+.frame-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--pixel-white);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 2;
+}
+.frame-corner.tl {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+}
+.frame-corner.tr {
+  top: -1px;
+  right: -1px;
+  border-width: 2px 2px 0 0;
+}
+.frame-corner.bl {
+  bottom: -1px;
+  left: -1px;
+  border-width: 0 0 2px 2px;
+}
+.frame-corner.br {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 2px 2px 0;
+}
+
+/* Botoes quadrados tateis */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--pixel-edge-strong);
+  background: var(--pixel-surface);
+  color: var(--pixel-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: lowercase;
+  text-decoration: none;
+  transition:
+    background-color 80ms steps(2, end),
+    border-color 80ms steps(2, end),
+    color 80ms steps(2, end),
+    transform 60ms steps(2, end);
+}
+.btn:hover:not(:disabled) {
+  background: var(--pixel-selected);
+  border-color: var(--pixel-text);
+  color: var(--pixel-white);
+}
+.btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-bone {
+  background: var(--pixel-text);
+  border-color: var(--pixel-text);
+  color: var(--pixel-bg);
+  font-weight: 700;
+}
+.btn-bone:hover:not(:disabled) {
+  background: var(--pixel-white);
+  border-color: var(--pixel-white);
+  color: var(--pixel-bg);
+}
+
+.btn-green {
+  background: var(--pixel-green-surface);
+  border-color: var(--pixel-green);
+  color: var(--pixel-green);
+}
+.btn-green:hover:not(:disabled) {
+  background: var(--pixel-green);
+  border-color: var(--pixel-green);
+  color: var(--pixel-bg);
+}
+
+.btn-red {
+  background: var(--pixel-red-surface);
+  border-color: var(--pixel-red);
+  color: var(--pixel-red);
+}
+.btn-red:hover:not(:disabled) {
+  background: var(--pixel-red);
+  border-color: var(--pixel-red);
+  color: var(--pixel-bg);
+}
+
+/* Switch mecanico quadrado [■ ] <-> [ ■] */
+.pixel-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--pixel-edge);
+  background: var(--pixel-bg);
+  color: var(--pixel-secondary);
+  font-size: 12.5px;
+  text-transform: lowercase;
+  text-align: left;
+}
+.pixel-switch:hover {
+  background: var(--pixel-hover);
+  border-color: var(--pixel-edge-strong);
+  color: var(--pixel-text);
+}
+.pixel-switch-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 34px;
+  height: 16px;
+  padding: 2px;
+  border: 1px solid var(--pixel-edge-strong);
+  background: var(--pixel-surface);
+}
+.pixel-switch-track::after {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--pixel-meta);
+  transition:
+    transform 80ms steps(2, end),
+    background-color 80ms steps(2, end);
+}
+.pixel-switch[aria-checked='true'] {
+  color: var(--pixel-text);
+  border-color: var(--pixel-green-dim);
+}
+.pixel-switch[aria-checked='true'] .pixel-switch-track {
+  background: var(--pixel-green-surface);
+  border-color: var(--pixel-green);
+}
+.pixel-switch[aria-checked='true'] .pixel-switch-track::after {
+  transform: translateX(18px);
+  background: var(--pixel-green);
+}
+
+/* Alto contraste */
+html[data-high-contrast='true'] {
+  --pixel-surface: #000000;
+  --pixel-hover: #000000;
+  --pixel-selected: #141414;
+  --pixel-edge: #6e6e6e;
+  --pixel-edge-subtle: #6e6e6e;
+  --pixel-edge-strong: #ffffff;
+  --pixel-meta: #c8c8c8;
+  --pixel-secondary: #f0f0f0;
+}
+
+@media (forced-colors: active) {
+  .reliquary-frame,
+  .btn,
+  .pixel-switch,
+  .pixel-switch-track {
+    border-color: ButtonText;
+    outline-color: Highlight;
+  }
+  .pixel-switch[aria-checked='true'] .pixel-switch-track::after {
+    background: Highlight;
+  }
+}
+
+/* Movimento reduzido: desliga instantaneamente todas as animacoes */
+html[data-reduced-motion='true'] {
+  scroll-behavior: auto;
+}
+html[data-reduced-motion='true'] *,
+html[data-reduced-motion='true'] *::before,
+html[data-reduced-motion='true'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduced-motion='false']) {
+    scroll-behavior: auto;
+  }
+  html:not([data-reduced-motion='false']) *,
+  html:not([data-reduced-motion='false']) *::before,
+  html:not([data-reduced-motion='false']) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
