@@ -13,7 +13,7 @@
       { cls: 'is-green', text: 'comandos disponíveis:' },
       { cls: 'is-note', text: '  origem       história de como o krono nasceu' },
       { cls: 'is-note', text: '  estudantes   para quem o aplicativo foi pensado' },
-      { cls: 'is-note', text: '  recursos     foco, mini timer, hábitos, produção e backup' },
+      { cls: 'is-note', text: '  recursos     foco, bandeja 16-bit, hábitos, produção e backup no drive' },
       { cls: 'is-note', text: '  stack        como ele foi construído por baixo dos panos' },
       { cls: 'is-note', text: '  atalhos      teclas rápidas dentro deste preview' },
       { cls: 'is-note', text: '  baixar       abrir lançamentos no github' },
@@ -48,10 +48,10 @@
     ],
     recursos: [
       { cls: 'is-green', text: ':: o que vem no krono v1.1.96' },
-      { cls: 'is-note', text: '  [1] temporizador com foco, pausas e modo livre + mini timer' },
+      { cls: 'is-note', text: '  [1] temporizador com foco, pausas, modo livre e menu 16-bit na bandeja' },
       { cls: 'is-note', text: '  [2] aviso flutuante krono.notify sem roubar o foco do teclado' },
       { cls: 'is-note', text: '  [3] hábitos diários ligados ao seu tempo real de estudo' },
-      { cls: 'is-note', text: '  [4] revisão de produção local + backup opcional no google drive' },
+      { cls: 'is-note', text: '  [4] revisão de produção local + backup direto e opcional no google drive' },
     ],
     stack: [
       { cls: 'is-green', text: ':: arquitetura nativa' },

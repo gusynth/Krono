@@ -553,14 +553,6 @@
       });
     }
 
-    var miniBtn = document.getElementById('timer-mini-btn');
-    if (miniBtn) {
-      miniBtn.addEventListener('click', function () {
-        state.miniOpen = !state.miniOpen;
-        render();
-      });
-    }
-
     var soundBtn = document.getElementById('focus-sound-btn');
     if (soundBtn) {
       soundBtn.addEventListener('click', function () {

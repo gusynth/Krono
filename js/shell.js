@@ -24,14 +24,14 @@
     },
     during: {
       tag: '02 · durante o estudo',
-      title: 'mini timer discreto no canto',
-      text: 'enquanto você lê pdf, resolve questões, assiste aula ou pratica código, o krono encolhe para um mostrador compacto que não rouba sua tela nem sua atenção.',
-      exampleLabel: 'o que fica visível no canto:',
+      title: 'bandeja 16-bit sempre à mão',
+      text: 'enquanto você lê pdf, resolve questões, assiste aula ou pratica código, o krono fica quieto na bandeja do sistema com um menu 16-bit próprio mostrando tempo restante, barra de progresso e pausa em um clique.',
+      exampleLabel: 'no menu da bandeja (krono.tray):',
       exampleLines: [
-        '[krono.mini] 18:42 :: lendo cap. 3 sem notificação de rede social',
-        'zero propagandas, zero feed infinito no navegador.',
+        '[krono.tray] foco · 18:42 · em andamento :: [pausar] [abrir krono]',
+        'zero janela flutuante atrapalhando a tela, zero feed infinito.',
       ],
-      ctaText: 'ver mini timer ao vivo',
+      ctaText: 'testar o cronômetro',
       ctaTab: 'focus',
     },
     notify: {
@@ -48,11 +48,11 @@
     },
     review: {
       tag: '04 · fim do dia',
-      title: 'constância sem paranoia',
-      text: 'cada sessão encerrada vira tempo real na aba produção e pode alimentar seus hábitos diários. tudo fica guardado offline no seu computador, com backup no drive se você quiser.',
+      title: 'constância local + backup direto no drive',
+      text: 'cada sessão encerrada vira tempo real na aba produção e alimenta seus hábitos diários. tudo funciona 100% offline no computador, com backup direto e opcional no google drive para nunca perder seu histórico.',
       exampleLabel: 'fechamento honesto do dia:',
       exampleLines: [
-        'hoje: 1h 40m de foco · 3 hábitos concluídos · 100% salvo local',
+        'hoje: 1h 40m de foco · 3 hábitos concluídos · salvo local + google drive',
         'sem gráficos falsos nem pressão de gamificação infantil.',
       ],
       ctaText: 'explorar aba produção',

@@ -275,11 +275,11 @@
 }
 
 .clean-mode-row {
-  width: 100%;
+  width: min(500px, 100%);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
 }
 
@@ -320,6 +320,7 @@
 .focus-quick-tools {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
 }
