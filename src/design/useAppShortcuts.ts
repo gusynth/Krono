@@ -2,11 +2,9 @@ import { useEffect, useEffectEvent } from 'react';
 export function useAppShortcuts({
   shortcut,
   navigate,
-  toggleMini,
 }: {
   shortcut: 'ctrl-space' | 'ctrl-shift-space' | 'off';
   navigate: (index: number) => void;
-  toggleMini: () => void;
 }) {
   const perform = useEffectEvent((event: KeyboardEvent) => {
     if (
@@ -35,7 +33,7 @@ export function useAppShortcuts({
       !event.ctrlKey &&
       !event.metaKey &&
       !event.shiftKey &&
-      /^[1-4]$/.test(event.key)
+      /^[1-5]$/.test(event.key)
     ) {
       event.preventDefault();
       navigate(Number(event.key) - 1);
@@ -52,15 +50,6 @@ export function useAppShortcuts({
         target.click();
       }
     } else if (
-      event.ctrlKey &&
-      !event.altKey &&
-      !event.metaKey &&
-      event.shiftKey &&
-      event.code === 'KeyM'
-    ) {
-      event.preventDefault();
-      toggleMini();
-    } else if (
       shortcut !== 'off' &&
       event.ctrlKey &&
       !event.altKey &&
@@ -70,9 +59,7 @@ export function useAppShortcuts({
     ) {
       event.preventDefault();
       document
-        .querySelector<HTMLButtonElement>(
-          '.mini-timer button[data-timer-primary], .clean-focus:not([hidden]) .clean-primary',
-        )
+        .querySelector<HTMLButtonElement>('.clean-focus:not([hidden]) .clean-primary')
         ?.click();
     }
   });

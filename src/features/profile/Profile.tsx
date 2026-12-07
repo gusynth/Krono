@@ -1,26 +1,46 @@
-import { useRef, useState } from 'react';
-import { ArrowRight, Pencil } from 'lucide-react';
-import { avatarIds, type LocalProfile } from '../../../shared/contracts/profile';
+import { useDialogDismiss } from '../../design/useDialogDismiss';
+import { useRef, useState, lazy, Suspense } from 'react';
+import { PixelIcon } from '../../design/PixelIcons';
+import { dungeonAvatarIds, type LocalProfile } from '../../../shared/contracts/profile';
 import type { HabitsModel } from '../habits/useHabits';
 import { useProduction } from '../production/useProduction';
 import { durationLabel } from '../production/format';
 import { useLocalProfile } from './useLocalProfile';
 import { DailyReview } from './DailyReview';
+const RoutineStep = lazy(() =>
+  import('./RoutineStep').then((module) => ({ default: module.RoutineStep })),
+);
 import { AppDialog } from '../../design/AppDialog';
-const names = {
-  gato: 'Gato',
-  cachorro: 'Cachorro',
-  tigre: 'Tigre',
-  raposa: 'Raposa',
-  coruja: 'Coruja',
-  coelho: 'Coelho',
-  brasa: 'Brasa',
-  musgo: 'Musgo',
-  nimbo: 'Nimbo',
-  amora: 'Amora',
-  lumi: 'Lumi',
-  mare: 'Maré',
+type AvatarId = (typeof dungeonAvatarIds)[number];
+const names: Record<AvatarId, string> = {
+  trinco: 'Trinco',
+  cocheira: 'Cocheira',
+  rosacea: 'Rosácea',
+  calha: 'Calha',
+  contraforte: 'Contraforte',
+  goblin: 'Goblin',
+  fuso: 'Fuso',
+  umbal: 'Umbal',
+  gonzal: 'Gonzal',
+  estante: 'Estante',
+  sarrafo: 'Sarrafo',
+  lacuna: 'Lacuna',
+  roldana: 'Roldana',
+  palimpsesto: 'Palimpsesto',
+  'mao-fria': 'Mão-Fria',
+  'vao-cego': 'Vão-Cego',
 };
+
+const dungeonImages = import.meta.glob<string>('../../../assets/avatars/*.png', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
+
+function avatarSource(id: NonNullable<LocalProfile['avatar']>) {
+  return dungeonImages['../../../assets/avatars/' + id + '.png'];
+}
+
 const initials = (name: string) =>
   name
     .trim()
@@ -31,10 +51,11 @@ const initials = (name: string) =>
     .join('')
     .toLocaleUpperCase('pt-BR') || 'K';
 export function Avatar({ profile }: { profile: LocalProfile }) {
+  const source = profile.avatar ? avatarSource(profile.avatar) : undefined;
   return (
     <span className="profile-avatar" aria-hidden="true">
-      {profile.avatar ? (
-        <img src={`./avatars/${profile.avatar}.png`} width="112" height="112" alt="" />
+      {source ? (
+        <img src={source} width="112" height="112" alt="" />
       ) : (
         <span>{initials(profile.name)}</span>
       )}
@@ -55,7 +76,7 @@ export function ProfileForm({
   cancel?: () => void;
 }) {
   const [name, setName] = useState(initial.name),
-    [avatar, setAvatar] = useState(initial.avatar);
+    [avatar, setAvatar] = useState(initial.avatar && avatarSource(initial.avatar) ? initial.avatar : null);
   return (
     <form
       className="profile-form"
@@ -65,7 +86,7 @@ export function ProfileForm({
       }}
     >
       <label>
-        Como você quer ser chamado?
+        como você quer ser chamado?
         <input
           autoFocus
           name="profile-name"
@@ -73,13 +94,13 @@ export function ProfileForm({
           maxLength={40}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Seu nome"
+          placeholder="seu nome"
         />
       </label>
       <fieldset>
-        <legend>Escolha seu avatar</legend>
+        <legend>escolha seu avatar</legend>
         <div className="avatar-options">
-          {avatarIds.map((id) => (
+          {dungeonAvatarIds.map((id) => (
             <button
               type="button"
               key={id}
@@ -88,7 +109,7 @@ export function ProfileForm({
               onClick={() => setAvatar(id)}
               disabled={busy}
             >
-              <img src={`./avatars/${id}.png`} width="72" height="72" alt="" />
+              <img src={avatarSource(id)} width="72" height="72" alt="" />
               <span>{names[id]}</span>
             </button>
           ))}
@@ -101,7 +122,7 @@ export function ProfileForm({
             disabled={busy}
           >
             <span className="initials-preview">{initials(name)}</span>
-            <span>Iniciais</span>
+            <span>iniciais</span>
           </button>
         </div>
       </fieldset>
@@ -109,16 +130,16 @@ export function ProfileForm({
         <div className="dialog-actions">
           {cancel && (
             <button type="button" disabled={busy} onClick={cancel}>
-              Cancelar
+              cancelar
             </button>
           )}
           {skip && (
             <button type="button" disabled={busy} onClick={skip}>
-              Agora não
+              agora não
             </button>
           )}
           <button data-primary="true" type="submit" disabled={busy}>
-            {busy ? 'Salvando…' : 'Salvar perfil'}
+            {busy ? 'salvando…' : 'salvar perfil'}
           </button>
         </div>
       </div>
@@ -130,9 +151,7 @@ export function Profile({
   habits,
   onFocus,
   onHabits,
-  garden,
 }: {
-  garden?: import('react').ReactNode;
   active: boolean;
   habits: HabitsModel;
   onFocus: () => void;
@@ -140,18 +159,22 @@ export function Profile({
 }) {
   const model = useLocalProfile(),
     production = useProduction(active, 7);
+  const streaks = production.value?.streaks;
   const [editing, setEditing] = useState(false),
     edit = useRef<HTMLButtonElement>(null);
   const [wasActive, setWasActive] = useState(active);
+  const [visited, setVisited] = useState(active);
+  if (active && !visited) setVisited(true);
   if (wasActive !== active) {
     setWasActive(active);
     if (!active) setEditing(false);
   }
   const value = model.value;
-  const close = () => {
+  const finishClose = () => {
     setEditing(false);
     edit.current?.focus();
   };
+  const { surface, dismiss: close } = useDialogDismiss(finishClose);
   return (
     <div className="profile-route">
       {model.error && (
@@ -160,13 +183,13 @@ export function Profile({
         </p>
       )}
       {!value ? (
-        <p role="status">Carregando perfil…</p>
+        <p role="status">carregando perfil…</p>
       ) : !value.onboarded ? (
         <div className="profile-welcome">
-          <span className="eyebrow">PRIMEIRO ACESSO</span>
-          <h2>Seu perfil no Krono</h2>
+          <span className="eyebrow">primeiro acesso</span>
+          <h2>seu perfil no krono</h2>
           <p>
-            Escolha um nome e um avatar. Tudo fica neste dispositivo e pode ser alterado depois.
+            escolha um nome e um avatar. tudo fica neste dispositivo e pode ser alterado depois.
           </p>
           <ProfileForm
             initial={value}
@@ -182,19 +205,32 @@ export function Profile({
       ) : (
         <>
           <div className="profile-identity">
-            <Avatar profile={value} />
-            <div>
-              <span className="eyebrow">SEU ESPAÇO</span>
-              <h2>{value.name || 'Seu perfil'}</h2>
+            <div className="profile-identity-main">
+              <Avatar profile={value} />
+              <div className="profile-identity-info">
+                <h2>{value.name || 'seu perfil'}</h2>
+                {streaks && (streaks.currentDays > 0 || streaks.bestDays > 0) && (
+                  <div className="profile-chronos-meta" aria-label="constância de estudo">
+                    <span className="chronos-streak-pill" data-active={streaks.currentDays > 0}>
+                      <PixelIcon name="flame" size={12} />
+                      {streaks.currentDays > 0
+                        ? `${streaks.currentDays} ${streaks.currentDays === 1 ? 'dia seguido' : 'dias seguidos'} · recorde ${streaks.bestDays}d`
+                        : `recorde ${streaks.bestDays}d`}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="profile-identity-actions">
               <button ref={edit} className="profile-edit" onClick={() => setEditing(true)}>
-                <Pencil size={14} aria-hidden="true" />
-                Editar perfil
+                <PixelIcon name="pencil" size={12} />
+                editar perfil
+              </button>
+              <button className="profile-open-focus" onClick={onFocus}>
+                abrir temporizador
+                <PixelIcon name="arrow-right" size={12} />
               </button>
             </div>
-            <button className="profile-open-focus" onClick={onFocus}>
-              Abrir temporizador
-              <ArrowRight size={17} aria-hidden="true" />
-            </button>
           </div>
           {(production.value?.today || habits.value?.today) && (
             <DailyReview
@@ -204,14 +240,31 @@ export function Profile({
               onHabits={onHabits}
             />
           )}
-          {garden}
+          <div className="profile-launches">
+            {visited && (
+              <Suspense
+                fallback={
+                  <div className="routine-step routine-step-placeholder" role="status">
+                    preparando sua rotina…
+                  </div>
+                }
+              >
+                <RoutineStep
+                  active={active}
+                  habits={habits}
+                  onFocus={onFocus}
+                  onHabits={onHabits}
+                />
+              </Suspense>
+            )}
+          </div>
           <section className="profile-week" aria-labelledby="profile-week-title">
             <div>
-              <h2 id="profile-week-title">Últimos 7 dias</h2>
+              <h2 id="profile-week-title">últimos 7 dias</h2>
               <span>
                 {production.value && !production.error
                   ? `${durationLabel(production.value.metrics.eligibleMs)} de foco concluído`
-                  : 'Resumo de Foco'}
+                  : 'resumo de foco'}
               </span>
             </div>
             {production.value &&
@@ -219,7 +272,7 @@ export function Profile({
               production.value.previous.percentChange !== null && (
                 <p className="chart-scale">
                   {production.value.previous.percentChange === null
-                    ? 'Comparação disponível quando houver registros no período anterior.'
+                    ? 'comparação disponível quando houver registros no período anterior.'
                     : `${production.value.previous.percentChange >= 0 ? '+' : ''}${production.value.previous.percentChange.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% nos dias encerrados, em relação ao período anterior.`}
                 </p>
               )}
@@ -231,34 +284,48 @@ export function Profile({
                     void production.refresh();
                   }}
                 >
-                  Tentar novamente
+                  tentar novamente
                 </button>
               </p>
             ) : !production.value ? (
               <p>
                 {window.krono?.production
-                  ? 'Carregando resumo…'
-                  : 'Prévia demonstrativa · sem registros locais.'}
+                  ? 'carregando resumo…'
+                  : 'prévia demonstrativa · sem registros locais.'}
               </p>
             ) : !production.value.metrics.eligibleMs ? (
               <div className="profile-empty">
-                <strong>Seu histórico começa com o primeiro foco</strong>
+                <strong>seu histórico começa com o primeiro foco</strong>
                 <p>
-                  Use Abrir temporizador para iniciar. As sessões concluídas aparecem aqui,
+                  use abrir temporizador para iniciar. as sessões concluídas aparecem aqui,
                   distribuídas por dia.
                 </p>
               </div>
             ) : (
               <>
-                <p className="chart-scale">Altura relativa ao dia com mais foco neste período.</p>
+                <p className="chart-scale">altura relativa ao dia com mais foco neste período.</p>
                 <ol className="profile-days">
-                  {production.value.daysData.map((day) => (
+                  {production.value.daysData.map((day, idx) => (
                     <li key={day.date}>
                       <span className="profile-day-track" aria-hidden="true">
                         <i
-                          style={{
-                            height: `${day.durationMs ? Math.max(6, (day.durationMs / Math.max(1, ...production.value!.daysData.map((item) => item.durationMs))) * 100) : 0}%`,
-                          }}
+                          style={
+                            {
+                              '--bar-scale': day.durationMs
+                                ? Math.max(
+                                    0.06,
+                                    day.durationMs /
+                                      Math.max(
+                                        1,
+                                        ...production.value!.daysData.map(
+                                          (item) => item.durationMs,
+                                        ),
+                                      ),
+                                  )
+                                : 0,
+                              '--bar-idx': idx,
+                            } as import('react').CSSProperties
+                          }
                         />
                       </span>
                       <time dateTime={day.date}>
@@ -272,7 +339,7 @@ export function Profile({
             )}
           </section>
           {editing && (
-            <AppDialog title="Editar perfil" onCancel={close}>
+            <AppDialog surfaceRef={surface} icon="profile" title="editar perfil" onCancel={close}>
               <ProfileForm
                 initial={value}
                 busy={model.busy}

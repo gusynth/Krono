@@ -1,12 +1,13 @@
+import { useDialogDismiss } from '../../design/useDialogDismiss';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { PixelIcon } from '../../design/PixelIcons';
 import { AppDialog } from '../../design/AppDialog';
 import { interfaceMotion } from '../../design/motion';
 import { Avatar, ProfileForm } from '../profile/Profile';
 import { useLocalProfile } from '../profile/useLocalProfile';
 import { GlobalShortcutSettings } from '../settings/GlobalShortcutSettings';
 import { useIntroduction } from './useIntroduction';
-import mark from '../../../assets/desktop/brand/cronus-256.png';
+import mark from '../../../src-tauri/icons/128x128@2x.png';
 import { AmbientBackground } from '../../design/AmbientBackground';
 
 const titles = [
@@ -35,7 +36,6 @@ export function Introduction({
     profile = useLocalProfile();
   const [open, setOpen] = useState(false),
     [step, setStep] = useState(0);
-  const [gardenChoice, setGardenChoice] = useState<boolean | null>(null);
   const completed = model.value?.preferences.introduction?.completed === true;
   const automatic = useRef(false),
     seenRequest = useRef(0),
@@ -110,22 +110,23 @@ export function Introduction({
     animation.id = 'introduction-step';
     return () => animation.cancel();
   }, [open, step, reduce, visible]);
+  const exit = useDialogDismiss(() => setOpen(false));
   if (!open) return null;
   async function advance(next: number) {
     if (await model.save(next, model.value?.preferences.introduction?.completed ?? false))
       setStep(next);
   }
   async function finish() {
-    if (gardenChoice === null) return;
-    if (await model.save(step, true, gardenChoice)) setOpen(false);
+    if (await model.save(step, true)) exit.dismiss();
   }
   const profilePending = step === 4 && profile.value && !profile.value.onboarded;
   return (
     <AppDialog
       title="Conheça o Krono"
+      surfaceRef={exit.surface}
       className="introduction-dialog"
       onCancel={() => {
-        if (completed) setOpen(false);
+        if (completed) exit.dismiss();
       }}
     >
       <div className="introduction-ambient-clip" aria-hidden="true">
@@ -153,7 +154,7 @@ export function Introduction({
             {
               [
                 'Um lugar para organizar suas sessões e acompanhar seus hábitos. Local, privado e disponível offline.',
-                'Configure seu foco e suas pausas. O próximo passo começa quando você confirmar.',
+                'Configure seu foco e suas pausas. O início é manual por padrão; o ciclo automático é opcional nas configurações do Pomodoro.',
                 'Conclua hábitos e acompanhe o tempo das sessões finalizadas, com histórico e metas.',
                 'Use um atalho para trazer a janela à frente. Para acompanhar a sessão em menos espaço, experimente o mini timer.',
                 'Nome e avatar são opcionais. Você pode alterá-los depois em Perfil.',
@@ -163,22 +164,28 @@ export function Introduction({
         </div>
         {step === 1 && (
           <div className="introduction-screens">
-            {[
+            {(
               [
-                'focus',
-                'Foco',
-                'Inicie, pause e retome sua sessão.',
-                'Tela de Foco do Krono, com temporizador e controles completos',
-              ],
-              [
-                'pomodoro',
-                'Pausas e Pomodoro',
-                'Ajuste os tempos e a frequência das pausas.',
-                'Configuração completa do Pomodoro no Krono',
-              ],
-            ].map(([file, title, description, alt]) => (
+                [
+                  'focus',
+                  720,
+                  583,
+                  'Foco',
+                  'Inicie, pause e retome sua sessão.',
+                  'Tela de Foco do Krono, com temporizador e controles completos',
+                ],
+                [
+                  'pomodoro',
+                  374,
+                  620,
+                  'Pausas e Pomodoro',
+                  'Ajuste os tempos e a frequência das pausas.',
+                  'Configuração completa do Pomodoro no Krono',
+                ],
+              ] as const
+            ).map(([file, width, height, title, description, alt]) => (
               <figure className="introduction-screen" key={file}>
-                <img src={`./welcome/${file}.png`} width="760" height="450" alt={alt} />
+                <img src={`./welcome/${file}.png`} width={width} height={height} alt={alt} />
                 <figcaption>
                   <strong>{title}</strong>
                   <span>{description}</span>
@@ -189,15 +196,17 @@ export function Introduction({
         )}
         {step === 2 && (
           <div className="introduction-screens">
-            {[
-              ['habits', 'Hábitos', 'Crie hábitos de ação ou tempo.'],
-              ['production', 'Produção', 'Consulte os registros e defina metas.'],
-            ].map(([file, title, description]) => (
+            {(
+              [
+                ['habits', 'Hábitos', 'Crie hábitos de ação ou tempo.', 680, 367],
+                ['production', 'Produção', 'Consulte os registros e defina metas.', 996, 140],
+              ] as const
+            ).map(([file, title, description, width, height]) => (
               <figure className="introduction-screen" key={file}>
                 <img
                   src={`./welcome/${file}.png`}
-                  width="560"
-                  height="350"
+                  width={width}
+                  height={height}
                   alt={`Tela de ${title} do Krono com dados de demonstração`}
                 />
                 <figcaption>
@@ -240,47 +249,11 @@ export function Introduction({
             <div className="introduction-profile">
               <Avatar profile={profile.value} />
               <span>
-                <Check size={18} aria-hidden="true" />
+                <PixelIcon name="check" size={12} />
                 {profile.value.name || 'Seu perfil está pronto'}
               </span>
             </div>
           ))}
-        {step === 4 && (
-          <fieldset className="garden-choice">
-            <legend>Quer usar o jardim de foco?</legend>
-            <p>
-              Um pequeno mundo que cresce com as sessões concluídas. Está em beta, com quatro
-              capítulos. Você pode mudar essa escolha nos Ajustes.
-            </p>
-            <div>
-              {[
-                {
-                  value: true,
-                  title: 'Quero experimentar',
-                  detail: 'Mostrar o jardim no meu Perfil.',
-                },
-                {
-                  value: false,
-                  title: 'Prefiro sem jardim',
-                  detail: 'Manter apenas o foco e os hábitos.',
-                },
-              ].map((option) => (
-                <label key={String(option.value)} data-selected={gardenChoice === option.value}>
-                  <input
-                    type="radio"
-                    name="garden-choice"
-                    checked={gardenChoice === option.value}
-                    onChange={() => setGardenChoice(option.value)}
-                  />
-                  <span>
-                    <strong>{option.title}</strong>
-                    <small>{option.detail}</small>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )}
         {(model.error || profile.error) && (
           <p role="alert" className="focus-message">
             {model.error ?? profile.error}
@@ -296,7 +269,7 @@ export function Introduction({
               void advance(step - 1);
             }}
           >
-            <ArrowLeft size={17} />
+            <PixelIcon name="arrow-left" size={12} />
           </button>
           <ol aria-label="Etapas da apresentação">
             {titles.map((title, index) => (
@@ -311,14 +284,14 @@ export function Introduction({
         </div>
         <div>
           {completed && (
-            <button disabled={model.busy || profile.busy} onClick={() => setOpen(false)}>
+            <button disabled={model.busy || profile.busy} onClick={exit.dismiss}>
               Voltar ao Krono
             </button>
           )}
           {!profilePending && (
             <button
               data-primary="true"
-              disabled={model.busy || profile.busy || (step === 4 && gardenChoice === null)}
+              disabled={model.busy || profile.busy}
               onClick={() => {
                 void (step === 4 ? finish() : advance(step + 1));
               }}
@@ -330,7 +303,7 @@ export function Introduction({
                   : step === 0
                     ? 'Conhecer o Krono'
                     : 'Continuar'}
-              <ArrowRight size={16} aria-hidden="true" />
+              <PixelIcon name="arrow-right" size={12} />
             </button>
           )}
         </div>

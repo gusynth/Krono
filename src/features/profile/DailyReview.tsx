@@ -3,18 +3,19 @@ import { addDays } from '../../../shared/domain/habits';
 import { dailyHabitReview } from '../../../shared/domain/daily-review';
 import type { ProductionDayQuery } from '../../../shared/contracts/production';
 import { DateField } from '../../design/DateField';
+import { HistoryDisclosure } from '../../design/HistoryDisclosure';
 import type { HabitsModel } from '../habits/useHabits';
 import { useProduction } from '../production/useProduction';
 import { ProductionDayDialog } from '../production/ProductionDayDialog';
 import { durationLabel } from '../production/format';
 
 const statusLabel = {
-  completed: 'Concluído',
-  pending: 'Pendente',
-  missed: 'Não concluído',
-  rest: 'Descanso',
-  future: 'Futuro',
-  'not-applicable': 'Não aplicável',
+  completed: 'concluído',
+  pending: 'pendente',
+  missed: 'não concluído',
+  rest: 'descanso',
+  future: 'futuro',
+  'not-applicable': 'não aplicável',
 };
 
 export function DailyReview({
@@ -52,9 +53,9 @@ export function DailyReview({
     <section className="daily-review real-habits" aria-labelledby="daily-review-title">
       <div className="daily-review-heading">
         <div>
-          <h2 id="daily-review-title">Revisão diária</h2>
+          <h2 id="daily-review-title">revisão diária</h2>
           <p>
-            {date === today ? 'Seu dia, até agora' : 'Resumo do dia selecionado'} · últimos 28 dias
+            {date === today ? 'seu dia, até agora' : 'resumo do dia selecionado'} · últimos 28 dias
           </p>
         </div>
         <div className="daily-review-date">
@@ -81,40 +82,40 @@ export function DailyReview({
                 void production.refresh();
               }}
             >
-              Tentar novamente
+              tentar novamente
             </button>
           </p>
         ) : !value ? (
-          <p role="status">Consultando o dia…</p>
+          <p role="status">consultando o dia…</p>
         ) : (
           <>
             <dl className="daily-review-metrics">
               <div>
-                <dt>Foco concluído</dt>
+                <dt>foco concluído</dt>
                 <dd>{durationLabel(value.metrics.eligibleMs)}</dd>
               </div>
               <div>
-                <dt>Sessões concluídas</dt>
+                <dt>sessões concluídas</dt>
                 <dd>{value.metrics.sessions}</dd>
               </div>
               <div>
-                <dt>Hábitos concluídos</dt>
+                <dt>hábitos concluídos</dt>
                 <dd>
                   {habits.error
-                    ? 'Indisponível'
+                    ? 'indisponível'
                     : review
                       ? review.planned.length
                         ? `${review.completed} de ${review.planned.length}`
-                        : 'Nenhum previsto'
-                      : 'Carregando…'}
+                        : 'nenhum previsto'
+                      : 'carregando…'}
                 </dd>
               </div>
               <div>
-                <dt>Meta do dia consultado</dt>
+                <dt>meta do dia consultado</dt>
                 <dd>
                   {value.goals.daily.definition?.targetMs
                     ? `${Math.round(value.goals.daily.percent ?? 0)}%`
-                    : 'Sem meta'}
+                    : 'sem meta'}
                 </dd>
                 {value.goals.daily.definition?.targetMs && (
                   <small>
@@ -130,11 +131,11 @@ export function DailyReview({
                 className="daily-review-details"
                 onClick={() => setDay({ date, habitId: null, ceiling: value.ceiling })}
               >
-                Ver sessões deste dia
+                ver sessões deste dia
               </button>
               {date === today && onHabits && (
                 <button className="profile-summary-link" onClick={onHabits}>
-                  Ver hábitos de hoje
+                  ver hábitos de hoje
                 </button>
               )}
             </div>
@@ -142,32 +143,38 @@ export function DailyReview({
         )}
         {habits.error ? (
           <p role="alert">
-            Não foi possível consultar os hábitos.{' '}
+            não foi possível consultar os hábitos.{' '}
             <button
               onClick={() => {
                 void habits.refresh();
               }}
             >
-              Tentar novamente
+              tentar novamente
             </button>
           </p>
         ) : (
           review && (
             <>
               {!!review.planned.length && (
-                <details className="daily-review-habits">
-                  <summary>Hábitos previstos neste dia ({review.planned.length})</summary>
-                  <ul>
-                    {review.planned.map((entry) => (
-                      <li key={entry.id}>
-                        <span>{entry.name}</span>
-                        <span data-status={entry.day!.status}>
-                          {statusLabel[entry.day!.status]}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
+                <div className="daily-review-habits">
+                  <HistoryDisclosure
+                    title={`hábitos previstos neste dia (${review.planned.length})`}
+                    icon="history"
+                  >
+                    {() => (
+                      <ul>
+                        {review.planned.map((entry) => (
+                          <li key={entry.id}>
+                            <span>{entry.name}</span>
+                            <span data-status={entry.day!.status}>
+                              {statusLabel[entry.day!.status]}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </HistoryDisclosure>
+                </div>
               )}
               {!!review.unavailable && (
                 <p className="habit-caption">
@@ -178,13 +185,16 @@ export function DailyReview({
             </>
           )
         )}
-        <details className="daily-review-explanation">
-          <summary>Sobre os registros deste dia</summary>
-          <p className="daily-review-note">
-            O foco segue as datas preservadas de cada sessão; o contador usa o dia da conclusão.
-            Hábitos seguem seus próprios fusos. Hábitos excluídos não aparecem na revisão.
-          </p>
-        </details>
+        <div className="daily-review-explanation">
+          <HistoryDisclosure title="sobre os registros deste dia" icon="info">
+            {() => (
+              <p className="daily-review-note">
+                o foco segue as datas preservadas de cada sessão; o contador usa o dia da conclusão.
+                hábitos seguem seus próprios fusos. hábitos excluídos não aparecem na revisão.
+              </p>
+            )}
+          </HistoryDisclosure>
+        </div>
       </div>
       {active && day && <ProductionDayDialog query={day} close={close} />}
     </section>

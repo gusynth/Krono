@@ -106,7 +106,7 @@
 }
 .clean-study .daily-review-metrics dd {
   font:
-    500 24px/1.4 Inter,
+    500 24px/1.4 'JetBrains Mono Variable',
     system-ui,
     sans-serif;
   font-variant-numeric: tabular-nums;
@@ -200,7 +200,7 @@
 .clean-study .settings-system-group h4 {
   margin: 0 0 14px;
   font:
-    500 13px Inter,
+    500 13px 'JetBrains Mono Variable',
     system-ui,
     sans-serif;
   color: var(--clean-text);

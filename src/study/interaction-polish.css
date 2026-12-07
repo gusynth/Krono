@@ -1,0 +1,149 @@
+/* Shared interaction rhythm. Motion stays finite and never scales text. */
+.clean-study .app-dialog::backdrop {
+  transition: background-color 160ms ease-out;
+}
+.clean-study .app-dialog[data-closing='true']::backdrop {
+  background-color: transparent;
+}
+.clean-study :is(.garden-body, .pomodoro-body, .settings-sections) {
+  scrollbar-gutter: stable;
+}
+.clean-study
+  :is(.garden-dialog, .production-day-dialog, .habit-editor-dialog, .goal-dialog)
+  button {
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.clean-study :is(.avatar-options button, .garden-chapters button, .settings-sections button) {
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.clean-study :is(.day-dialog-close, .garden-close, .settings-close, .popover-close) {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+.clean-study .garden-chapters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 12px;
+}
+.clean-study .garden-chapters button {
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 6px;
+}
+.clean-study .garden-chapters button:disabled {
+  opacity: 0.7;
+}
+.clean-study .garden-life-next {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px 18px;
+  margin: 12px 0 20px;
+}
+.clean-study .garden-footer {
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+}
+.clean-study .garden-footer button[aria-pressed='true'] {
+  border-color: var(--clean-focus);
+}
+.clean-study .garden-journal header h3 {
+  font:
+    400 25px/1.3 Georgia,
+    serif;
+}
+.clean-study .garden-journal > button {
+  margin-top: 12px;
+}
+.clean-study .pomodoro-automation .duration-field > span:first-child {
+  display: grid;
+  gap: 5px;
+}
+.clean-study .pomodoro-automation small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--clean-secondary);
+}
+.clean-study .focus-advance-mode {
+  font-size: 11px;
+  color: var(--clean-secondary);
+  text-align: center;
+  margin: 0 0 14px;
+}
+.clean-study :is(.profile-form, .habit-form) :is(.profile-form-actions, .habit-actions) {
+  gap: 10px;
+  align-items: center;
+}
+.clean-study .session-pagination {
+  align-items: center;
+  gap: 10px;
+}
+.clean-study .goal-edit-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--ui-control-edge);
+  background: var(--ui-control);
+  border-radius: 8px;
+}
+.clean-study :is(.profile-open-focus, .daily-review-details, .habit-view-options button) {
+  min-height: 38px;
+}
+@media (max-width: 850px) {
+  .clean-study .garden-life-next {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .clean-study .garden-journal-toggle {
+    justify-self: start;
+  }
+}
+@media (max-width: 520px) {
+  .clean-study .garden-chapters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clean-study .garden-life-next {
+    grid-template-columns: 1fr;
+  }
+  .clean-study .garden-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .clean-study .garden-footer > button:first-child {
+    margin: 0;
+  }
+  .clean-study .garden-footer > button:last-child {
+    grid-column: 1/-1;
+  }
+}
+.clean-study[data-motion='reduced'] .app-dialog,
+.clean-study[data-motion='reduced'] .app-dialog::backdrop,
+.clean-study[data-effects='reduced'] .app-dialog,
+.clean-study[data-effects='reduced'] .app-dialog::backdrop {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .clean-study .app-dialog,
+  .clean-study .app-dialog::backdrop {
+    animation: none;
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .clean-study .goal-edit-action {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+}

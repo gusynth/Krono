@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { horologyMotion } from '../../design/motion';
 
 export function PhaseSelect({
   rest,
@@ -18,7 +19,8 @@ export function PhaseSelect({
   const root = useRef<HTMLDivElement>(null),
     indicator = useRef<HTMLSpanElement>(null),
     animation = useRef<Animation | null>(null),
-    placed = useRef(false);
+    placed = useRef(false),
+    lastSlideAt = useRef(0);
   useLayoutEffect(() => {
     const element = root.current!,
       line = indicator.current!;
@@ -33,12 +35,18 @@ export function PhaseSelect({
       line.style.transform = `translateX(${to}px)`;
       line.style.width = `${button.width}px`;
       if (animate && placed.current && Math.abs(from - to) > 0.1) {
+        const now = performance.now();
+        const rapid = now - lastSlideAt.current < horologyMotion.spamThresholdMs;
+        lastSlideAt.current = now;
         animation.current = line.animate(
           [
             { transform: `translateX(${from}px)`, width: `${current.width}px` },
             { transform: `translateX(${to}px)`, width: `${button.width}px` },
           ],
-          { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' },
+          {
+            duration: rapid ? 75 : 135,
+            easing: rapid ? 'steps(3, end)' : 'steps(5, end)',
+          },
         );
         animation.current.id = 'phase-slide';
       }
@@ -70,17 +78,21 @@ export function PhaseSelect({
         disabled={disabled}
         aria-disabled={busy}
         aria-pressed={!rest}
-        onClick={() => select(false)}
+        onClick={() => {
+          if (rest) select(false);
+        }}
       >
-        Foco
+        foco
       </button>
       <button
         disabled={disabled}
         aria-disabled={busy}
         aria-pressed={rest}
-        onClick={() => select(true)}
+        onClick={() => {
+          if (!rest) select(true);
+        }}
       >
-        {long ? 'Pausa longa' : 'Pausa curta'}
+        {long ? 'pausa longa' : 'pausa curta'}
       </button>
     </div>
   );

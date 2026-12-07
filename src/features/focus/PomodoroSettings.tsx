@@ -1,7 +1,8 @@
 import { useDesktop } from '../settings/useDesktop';
 import { useState } from 'react';
-import { ChevronDown, Plus, X } from 'lucide-react';
+import { PixelIcon } from '../../design/PixelIcons';
 import { StudyPopover } from '../../study/StudyPopover';
+import { HistoryDisclosure } from '../../design/HistoryDisclosure';
 import { timerConfigurationSchema, type TimerConfiguration } from '../../../shared/contracts/timer';
 import { configuredPreset, timerDurationLabel } from '../../../shared/domain/pomodoro';
 
@@ -33,9 +34,9 @@ export function PomodoroSettings({
       trigger={
         <>
           <span>
-            Pomodoro <span className="preset-duration">{configuration.focusMinutes} min</span>
+            pomodoro <span className="preset-duration">{configuration.focusMinutes} min</span>
           </span>
-          <ChevronDown size={13} aria-hidden="true" />
+          <PixelIcon name="chevron-down" size={12} />
         </>
       }
     >
@@ -46,7 +47,7 @@ export function PomodoroSettings({
           event.preventDefault();
           const form = event.currentTarget;
           if (!parsed.success) {
-            setError('Confira os limites dos campos.');
+            setError('confira os limites dos campos.');
             return;
           }
           void save(parsed.data).then((ok) => {
@@ -57,12 +58,12 @@ export function PomodoroSettings({
                 document.querySelector('.preset-popover > button') as HTMLButtonElement | null
               )?.focus();
             } else
-              setError('Não foi possível confirmar a configuração. Confira o aviso da sessão.');
+              setError('não foi possível confirmar a configuração. confira o aviso da sessão.');
           });
         }}
       >
         <div className="popover-title">
-          <h2>Pomodoro</h2>
+          <h2>pomodoro</h2>
           <button
             type="button"
             className="popover-close"
@@ -74,14 +75,14 @@ export function PomodoroSettings({
               )?.focus();
             }}
           >
-            <X size={17} />
+            <PixelIcon name="close" size={12} />
           </button>
         </div>
 
         <div className="pomodoro-body">
           <section className="pomodoro-section pomodoro-focus" aria-label="Tempo de foco">
             <label className="duration-field">
-              <span>Duração do foco</span>
+              <span>duração do foco</span>
               <span>
                 <input
                   type="number"
@@ -104,9 +105,9 @@ export function PomodoroSettings({
           </section>
           <section className="pomodoro-section pomodoro-pauses" aria-label="Pausas">
             <div className="pomodoro-section-heading">
-              <h3>Pausas</h3>
+              <h3>pausas</h3>
               <label className="proportional-setting">
-                <span>Proporcionais</span>
+                <span>proporcionais</span>
                 <input
                   aria-label="Pausas proporcionais"
                   type="checkbox"
@@ -133,11 +134,11 @@ export function PomodoroSettings({
             {draft.proportional ? (
               <dl className="pause-preview">
                 <div>
-                  <dt>Pausa curta</dt>
+                  <dt>pausa curta</dt>
                   <dd>{preset ? timerDurationLabel(preset.shortBreakMs) : '—'}</dd>
                 </div>
                 <div>
-                  <dt>Pausa longa</dt>
+                  <dt>pausa longa</dt>
                   <dd>{preset ? timerDurationLabel(preset.longBreakMs) : '—'}</dd>
                 </div>
               </dl>
@@ -145,7 +146,7 @@ export function PomodoroSettings({
               <div className="manual-pauses">
                 {(['shortBreakMinutes', 'longBreakMinutes'] as const).map((key, index) => (
                   <label key={key}>
-                    {index ? 'Pausa longa (min)' : 'Pausa curta (min)'}
+                    {index ? 'pausa longa (min)' : 'pausa curta (min)'}
                     <input
                       type="number"
                       min={1}
@@ -162,20 +163,27 @@ export function PomodoroSettings({
                 ))}
               </div>
             )}
-            <p className="pause-start-note">Você inicia as pausas manualmente.</p>
+            <p className="pause-start-note">
+              {draft.autoAdvance
+                ? 'as etapas avançam sozinhas durante o conjunto.'
+                : 'você inicia as pausas manualmente.'}
+            </p>
             {draft.proportional && (
-              <details className="configuration-help">
-                <summary>Como as pausas são calculadas</summary>
-                <p className="configuration-note">
-                  Proporção baseada em 25:5:15. Você pode ajustar as pausas manualmente; não há
-                  intervalo ideal universal.
-                </p>
-              </details>
+              <div className="configuration-help">
+                <HistoryDisclosure title="como as pausas são calculadas" icon="info">
+                  {() => (
+                    <p className="configuration-note">
+                      proporção baseada em 25:5:15. você pode ajustar as pausas manualmente; não há
+                      intervalo ideal universal.
+                    </p>
+                  )}
+                </HistoryDisclosure>
+              </div>
             )}
           </section>
-          <section className="pomodoro-section pomodoro-cycle" aria-label="Ciclo">
+          <section className="pomodoro-section pomodoro-cycle" aria-label="ciclo">
             <label className="duration-field">
-              <span>Pausa longa a cada</span>
+              <span>pausa longa a cada</span>
               <span>
                 <input
                   type="number"
@@ -195,15 +203,34 @@ export function PomodoroSettings({
             </label>
             {draft.longEvery !== configuration.longEvery && (
               <p className="configuration-note">
-                A nova quantidade inicia outro conjunto no próximo foco.
+                a nova quantidade inicia outro conjunto no próximo foco.
               </p>
             )}
           </section>
+          <section className="pomodoro-section pomodoro-automation" aria-label="avanço das etapas">
+            <label className="duration-field">
+              <span>
+                ciclo automático <small>opcional · manual por padrão</small>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="ciclo automático"
+                checked={draft.autoAdvance ?? false}
+                disabled={busy}
+                onChange={(event) => setDraft({ ...draft, autoAdvance: event.target.checked })}
+              />
+            </label>
+            <p className="configuration-note">
+              {draft.autoAdvance
+                ? `depois de iniciar, foco e pausas seguem até ${draft.longEvery || 4} ${draft.longEvery === 1 ? 'foco' : 'focos'}. o conjunto termina após a pausa longa. pausar interrompe a contagem; fechar o aplicativo não conta tempo.`
+                : 'você escolhe quando começar cada etapa. ao terminar uma pausa, o foco fica pronto para iniciar.'}
+            </p>
+          </section>
           {desktop.value && (
             <details className="saved-presets">
-              <summary>
-                <ChevronDown size={13} aria-hidden="true" />
-                <span>Meus presets</span>
+              <summary className="detail-trigger">
+                <span>meus presets</span>
                 {!!desktop.value.preferences.presets?.length && (
                   <small aria-hidden="true">{desktop.value.preferences.presets.length}/6</small>
                 )}
@@ -236,20 +263,20 @@ export function PomodoroSettings({
                           });
                         }}
                       >
-                        <X size={13} aria-hidden="true" />
+                        <PixelIcon name="close" size={12} />
                       </button>
                     </span>
                   ))}
                 </div>
                 {!desktop.value.preferences.presets?.length && (
-                  <p className="preset-empty">Nenhum preset guardado.</p>
+                  <p className="preset-empty">nenhum preset guardado.</p>
                 )}
                 <div className="preset-create">
                   <label>
-                    <span>Nome do preset</span>
+                    <span>nome do preset</span>
                     <input
                       maxLength={30}
-                      placeholder="Ex.: Leitura"
+                      placeholder="ex.: leitura"
                       value={presetName}
                       onChange={(e) => setPresetName(e.target.value)}
                     />
@@ -276,12 +303,12 @@ export function PomodoroSettings({
                         });
                     }}
                   >
-                    <Plus size={14} aria-hidden="true" />
-                    <span>Guardar</span>
+                    <PixelIcon name="plus" size={12} />
+                    <span>guardar</span>
                   </button>
                 </div>
                 <small className="preset-hint">
-                  Até seis presets. Escolher preenche os campos; Salvar configuração aplica.
+                  até seis presets. escolher preenche os campos; salvar configuração aplica.
                 </small>
                 {desktop.error && <p role="alert">{desktop.error}</p>}
               </div>
@@ -289,14 +316,15 @@ export function PomodoroSettings({
           )}
           {active && (
             <p className="configuration-note">
-              Alterações valem para o próximo foco. A sessão e sua pausa mantêm os tempos atuais.
+              alterações valem para o próximo início manual de foco. um conjunto automático em
+              andamento mantém seus tempos e etapas.
             </p>
           )}
           {error && <p role="alert">{error}</p>}
         </div>
         <div className="pomodoro-footer">
           <button type="submit" className="settings-save" disabled={busy || !parsed.success}>
-            {busy ? 'Salvando…' : 'Salvar configuração'}
+            {busy ? 'salvando…' : 'salvar configuração'}
           </button>
         </div>
       </form>

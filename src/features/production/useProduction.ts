@@ -1,3 +1,4 @@
+import { observeTimerHistory } from '../../../shared/contracts/timer';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { refreshBatch } from '../../design/refreshBatch';
 import {
@@ -100,9 +101,7 @@ export function useProduction(active: boolean, initialDays = 30, initialEndDate?
     window.addEventListener('focus', resume);
     document.addEventListener('visibilitychange', resume);
     const off = api.subscribe(invalidate);
-    const offTimer = window.krono?.timer?.subscribe((snapshot) => {
-      if (['idle', 'awaiting-next'].includes(snapshot.state)) invalidate();
-    });
+    const offTimer = window.krono?.timer?.subscribe(observeTimerHistory(invalidate));
     return () => {
       alive.current = false;
       ++sequence.current;

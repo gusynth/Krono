@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-const css = readFileSync('src/design/tokens.css', 'utf8');
+const css = readFileSync('src/study/hellenic.css', 'utf8');
 function token(name: string) {
-  const match = css.match(new RegExp(`--color-${name}: (#[a-f0-9]{6})`, 'i'));
+  const match = css.match(new RegExp(`--clean-${name}: (#[a-f0-9]{6})`, 'i'));
   if (!match) throw new Error(`Token ausente: ${name}`);
   return match[1];
 }
@@ -18,7 +18,7 @@ function contrast(a: string, b: string) {
 }
 it('texto normal atende 4,5:1 nos fundos de leitura e tinta escura sobre accents', () => {
   for (const foreground of ['text', 'secondary', 'meta'])
-    for (const background of [token('bg'), token('surface'), '#242429'])
+    for (const background of [token('bg'), token('surface'), token('hover')])
       expect(
         contrast(token(foreground), background),
         `${foreground}/${background}`,

@@ -76,6 +76,9 @@ export function snapshot(
     singleFocus: record.session?.singleFocus ?? record.singleFocus ?? false,
     canEndCycle: canEndCycle(record),
     focusCompleted: record.focusCompleted ?? false,
+    autoAdvance: record.session
+      ? record.session.autoAdvance === true
+      : record.configuration?.autoAdvance === true,
     revision: record.revision,
     state: error ? 'storage-error' : record.state,
     phase: record.phase,
@@ -92,7 +95,11 @@ export function snapshot(
         : null),
     ...(record.configuration ? { configuration: record.configuration } : {}),
     ...(record.session
-      ? { activePreset: record.session.preset, habitId: record.session.habitId ?? null }
+      ? {
+          activePreset: record.session.preset,
+          habitId: record.session.habitId ?? null,
+          intention: record.session.intention ?? null,
+        }
       : {}),
   };
 }

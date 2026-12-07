@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isTheme, type Theme } from './themes';
+import type { Theme } from './themes';
 type Appearance = {
   rememberPage: boolean;
   navigation: 'side' | 'top';
@@ -35,7 +35,7 @@ export function useAppearancePreferences() {
             reducedMotion: saved.reducedMotion,
             reducedEffects: saved.reducedEffects,
             ambient: typeof saved.ambient === 'boolean' ? saved.ambient : true,
-            theme: isTheme(saved.theme) ? saved.theme : 'original',
+            theme: 'original',
             shortcut: ['ctrl-space', 'ctrl-shift-space', 'off'].includes(saved.shortcut)
               ? saved.shortcut
               : 'ctrl-space',
@@ -68,7 +68,7 @@ export function useAppearancePreferences() {
     };
   }, [value.theme]);
   function update(patch: Partial<Appearance>) {
-    setValue((previous) => ({ ...previous, ...patch }));
+    setValue((previous) => ({ ...previous, ...patch, theme: 'original' }));
   }
   return { ...value, update, nativeError };
 }

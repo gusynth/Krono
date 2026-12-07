@@ -1,4 +1,4 @@
-import { BookOpen, Check, ChevronDown } from 'lucide-react';
+import { PixelIcon } from '../design/PixelIcons';
 import { useState } from 'react';
 export function HabitExample({
   done,
@@ -12,7 +12,7 @@ export function HabitExample({
     <article className="habit-example">
       <div className="example-main">
         <span className="example-glyph">
-          <BookOpen size={21} strokeWidth={1.6} />
+          <PixelIcon name="book" size={24} />
         </span>
         <div className="example-copy">
           <h3>Leitura</h3>
@@ -25,13 +25,13 @@ export function HabitExample({
           aria-pressed={done}
           onClick={() => onChange(!done)}
         >
-          {done ? <Check size={19} strokeWidth={2.5} /> : <span />}
+          {done ? <PixelIcon name="check" size={12} /> : <span />}
         </button>
       </div>
       <div className="example-bottom">
         <span>{done ? 'Concluído' : 'Pendente'}</span>
         <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          Histórico e consistência <ChevronDown size={15} className={expanded ? 'rotated' : ''} />
+          Histórico e consistência <PixelIcon name="chevron-down" size={12} className={expanded ? 'rotated' : ''} />
         </button>
       </div>
       {expanded && (

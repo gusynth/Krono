@@ -1,0 +1,42 @@
+[package]
+name = "krono-installer"
+version = "1.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+name = "krono_installer"
+path = "src/lib.rs"
+
+[[bin]]
+name = "krono-uninstaller"
+path = "src/bin/uninstaller.rs"
+
+[[bin]]
+name = "krono-setup"
+path = "src/bin/setup.rs"
+
+[build-dependencies]
+tauri-winres = "0.3"
+
+[dependencies]
+dirs = "6"
+flate2 = "1"
+hex = "0.4"
+png = "0.18"
+rfd = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tao = "0.37"
+uuid = { version = "1", features = ["v4"] }
+wry = "0.57"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_UI_WindowsAndMessaging",
+] }
+winreg = "0.56"

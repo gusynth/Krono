@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
+import { horologyMotion, retargetAnimate } from './motion';
 
-/** Transição por mudança semântica; nunca recebe o tick do contador como chave. */
+/** Transição por mudança semântica à prova de spam; nunca recebe o tick do contador como chave. */
 export function useContentMotion<T extends HTMLElement = HTMLSpanElement>(
   key: string,
   reduced: boolean,
@@ -9,18 +10,19 @@ export function useContentMotion<T extends HTMLElement = HTMLSpanElement>(
   const previous = useRef(key);
   const animation = useRef<Animation | null>(null);
   useLayoutEffect(() => {
-    animation.current?.cancel();
     const changed = previous.current !== key;
     previous.current = key;
-    if (changed && !reduced && !document.hidden && root.current) {
-      animation.current = root.current.animate(
-        [
-          { opacity: 0.45, transform: 'translateY(4px)' },
-          { opacity: 1, transform: 'translateY(0)' },
-        ],
-        { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' },
+    if (reduced || document.hidden || !root.current) {
+      animation.current?.cancel();
+      return;
+    }
+    if (changed) {
+      animation.current = retargetAnimate(
+        root.current,
+        { opacity: 0.62, transform: 'translateY(3.5px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+        { duration: 195, easing: horologyMotion.settleEase, id: 'semantic-content' },
       );
-      animation.current.id = 'semantic-content';
     }
     return () => animation.current?.cancel();
   }, [key, reduced]);

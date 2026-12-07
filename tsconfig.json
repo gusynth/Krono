@@ -7,5 +7,5 @@
     "noUnusedLocals": true, "noUnusedParameters": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "shared", "electron", "tests", "vite.config.ts", "vite.study.config.ts", "playwright.config.ts"]
+  "include": ["src", "shared", "tests", "vite.config.ts"]
 }

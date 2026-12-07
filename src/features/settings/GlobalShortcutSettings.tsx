@@ -56,23 +56,23 @@ export function GlobalShortcutSettings() {
     }
   }
   return (
-    <section className="global-shortcut">
-      <h3>Abrir o Krono de qualquer aplicativo</h3>
+    <section className="global-shortcut settings-system-group">
+      <h3>abrir o krono de qualquer aplicativo</h3>
       <p>
-        Opcional. Funciona enquanto o Krono estiver aberto, inclusive na bandeja. Não inicia uma
+        opcional. funciona enquanto o krono estiver aberto, inclusive na bandeja. não inicia uma
         sessão.
       </p>
       <div className="global-shortcut-controls">
         <CompactSelect
-          label="Atalho global"
+          label="atalho global"
           value={draft}
           disabled={busy}
           onChange={(next) => setDraft(next as GlobalShortcutChoice)}
           options={[
-            { value: 'off', label: 'Desativado' },
-            { value: 'Control+Alt+K', label: 'Ctrl + Alt + K' },
-            { value: 'Control+Shift+K', label: 'Ctrl + Shift + K' },
-            { value: 'Control+Alt+Space', label: 'Ctrl + Alt + Espaço' },
+            { value: 'off', label: 'desativado' },
+            { value: 'Control+Alt+K', label: 'ctrl + alt + k' },
+            { value: 'Control+Shift+K', label: 'ctrl + shift + k' },
+            { value: 'Control+Alt+Space', label: 'ctrl + alt + espaço' },
           ]}
         />
         <button
@@ -82,7 +82,7 @@ export function GlobalShortcutSettings() {
             void apply();
           }}
         >
-          {busy ? 'Aplicando…' : 'Aplicar atalho'}
+          {busy ? 'aplicando…' : 'aplicar atalho'}
         </button>
       </div>
       {error || value?.message ? (
@@ -90,8 +90,8 @@ export function GlobalShortcutSettings() {
       ) : (
         <p role="status">
           {value?.active && value.active !== 'off'
-            ? `Ativo: ${value.active.replace('Control', 'Ctrl').replace('Space', 'Espaço').replaceAll('+', ' + ')}`
-            : 'Atalho global desativado.'}
+            ? `ativo: ${value.active.replace('Control', 'ctrl').replace('Space', 'espaço').replaceAll('+', ' + ').toLowerCase()}`
+            : 'atalho global desativado.'}
         </p>
       )}
     </section>

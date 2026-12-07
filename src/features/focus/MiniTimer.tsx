@@ -1,128 +1,117 @@
+import { useDialogDismiss } from '../../design/useDialogDismiss';
 import { FinishEstimate } from './FinishEstimate';
 import { useContentMotion } from '../../design/useContentMotion';
 import { FocusCycleActions } from './FocusCycleActions';
 import { AppDialog } from '../../design/AppDialog';
-import { useEffect, useState } from 'react';
-import { Maximize2, Minimize2, Pin, Play, Pause, Link2 } from 'lucide-react';
-import { miniStateSchema, type MiniAction } from '../../../shared/contracts/mini';
+import { useRef, useState } from 'react';
+import { PixelIcon } from '../../design/PixelIcons';
+import { timerSnapshotSchema } from '../../../shared/contracts/timer';
+import { miniCorners, type MiniAction, type MiniCorner } from '../../../shared/contracts/mini';
 import { useFocusTimer } from './useFocusTimer';
+import { timerPresentation } from './timerPresentation';
+import { SlotDigits } from './SlotDigits';
 import { WindowTitlebar } from '../../design/WindowTitlebar';
-import symbol from '../../../assets/desktop/brand/cronus-256.png';
+import { PixelKMark } from '../../design/PixelKMark';
 
-export function useMiniMode() {
-  const [value, setValue] = useState({ active: false, pinned: false, comfortable: false }),
-    [error, setError] = useState<string | null>(null);
-  const api = window.krono?.mini;
-  useEffect(() => {
-    if (!api) return;
-    let alive = true;
-    const accept = (input: unknown) => {
-      if (alive) setValue({ comfortable: false, ...miniStateSchema.parse(input) });
-    };
-    const off = api.subscribe((input) => {
-      try {
-        accept(input);
-      } catch {
-        setError('Resposta inválida da janela.');
-      }
-    });
-    void api
-      .command('read')
-      .then(accept)
-      .catch(() => {});
-    return () => {
-      alive = false;
-      off();
-    };
-  }, [api]);
-  async function command(action: MiniAction) {
-    if (!api) return;
-    try {
-      setValue({ comfortable: false, ...miniStateSchema.parse(await api.command(action)) });
-      setError(null);
-    } catch {
-      setError('Não foi possível alterar o modo da janela.');
-    }
-  }
-  return { ...value, error, available: !!api, command };
-}
 export function MiniTimer({
   active,
-  pinned,
+  corner,
   comfortable,
+  canReposition = true,
   habitNames,
   command,
+  prepareReview,
+  onReviewError,
   reducedMotion = false,
 }: {
   reducedMotion?: boolean;
   active: boolean;
-  pinned: boolean;
+  corner?: MiniCorner | null;
   comfortable?: boolean;
+  canReposition?: boolean;
   habitNames?: Record<string, string>;
-  command: (action: MiniAction) => Promise<void>;
+  command: (action: MiniAction) => Promise<boolean>;
+  prepareReview: () => () => void;
+  onReviewError: (message: string) => void;
 }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const exit = useDialogDismiss(() => setConfirmEnd(false));
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const reviewing = useRef(false);
   const timer = useFocusTimer(active),
     state = timer.value.state;
-  const total = timer.value.durationMs || 1_500_000;
-  const currentMs = timer.remaining ?? timer.elapsed;
+  const { action, actionLabel, status, phaseLabel, rest, currentMs, progress, completedFocus } =
+    timerPresentation(timer.value, timer.remaining, timer.elapsed);
   const seconds = Math.ceil(currentMs / 1000);
-  const progress =
-    timer.remaining === null
-      ? 0
-      : Math.min(100, Math.max(0, ((total - timer.remaining) / total) * 100));
-  const isBreak = timer.value.phase.includes('break');
-  const phaseLabel =
-    timer.value.phase === 'long-break' ? 'Pausa longa' : isBreak ? 'Pausa curta' : 'Foco';
-  const label =
-    state === 'running'
-      ? 'Pausar'
-      : state === 'paused'
-        ? 'Retomar'
-        : state === 'recovering'
-          ? 'Recuperar sessão'
-          : state === 'storage-error'
-            ? 'Tentar salvar novamente'
-            : state === 'awaiting-next'
-              ? `Iniciar ${timer.value.nextPhase === 'focus' ? 'foco' : timer.value.nextPhase === 'long-break' ? 'pausa longa' : 'pausa curta'}`
-              : `Iniciar ${phaseLabel.toLocaleLowerCase('pt-BR')}`;
   const reduce = reducedMotion || !active;
-  const phaseMotion = useContentMotion<HTMLSpanElement>(phaseLabel, reduce);
-  const digitsMotion = useContentMotion<HTMLElement>(
-    `${phaseLabel}:${state === 'awaiting-next' ? 'completed' : 'active'}`,
-    reduce,
-  );
-  const status =
-    state === 'running'
-      ? 'Em andamento'
-      : state === 'paused'
-        ? 'Pausado'
-        : state === 'awaiting-next'
-          ? 'Etapa concluída'
-          : state === 'recovering'
-            ? 'Recuperação pendente'
-            : state === 'storage-error'
-              ? 'Verifique o armazenamento'
-              : timer.value.focusCompleted
-                ? 'Foco concluído'
-                : 'Pronto para iniciar';
-  const statusMotion = useContentMotion(status, reduce);
+  const motionKey = `${phaseLabel}:${state}`;
+  const phaseMotion = useContentMotion(motionKey, reduce);
+  const digitsMotion = useContentMotion<HTMLElement>(motionKey, reduce);
+  const statusMotion = useContentMotion(motionKey, reduce);
   const habit = timer.value.habitId ? habitNames?.[timer.value.habitId] : undefined;
-  const actionMotion = useContentMotion<HTMLButtonElement>(label, reduce);
+  const actionMotion = useContentMotion<HTMLButtonElement>(motionKey, reduce);
+  async function review() {
+    if (reviewing.current || timer.busy || !timer.ready) return;
+    reviewing.current = true;
+    setReviewBusy(true);
+    setReviewError(null);
+    const finishReview = prepareReview();
+    let left = false;
+    try {
+      const latest = timerSnapshotSchema.parse(await window.krono!.timer!.read());
+      if (!timerPresentation(latest, latest.remainingMs, latest.elapsedMs).completedFocus) return;
+      if (!(await command('leave'))) return;
+      left = true;
+      const after = timerSnapshotSchema.parse(await window.krono!.timer!.read());
+      if (after.revision === latest.revision) finishReview();
+    } catch {
+      const message = 'não foi possível abrir a rotina. tente novamente.';
+      if (left) onReviewError(message);
+      else setReviewError(message);
+    } finally {
+      reviewing.current = false;
+      setReviewBusy(false);
+    }
+  }
   return (
     <section
       className="mini-timer"
       aria-label="Mini temporizador"
-      data-phase={isBreak ? 'rest' : 'focus'}
+      data-phase={rest ? 'rest' : 'focus'}
       data-state={state}
       data-comfortable={!!comfortable}
     >
       <WindowTitlebar compact />
       <header className="mini-toolbar">
         <div className="mini-brand">
-          <img src={symbol} width="18" height="18" alt="" />
-          <span>Krono</span>
+          <PixelKMark size={16} />
+          <span>krono</span>
         </div>
+        {canReposition ? (
+          <select
+            className="mini-position"
+            aria-label="posição do mini timer"
+            value={corner ?? 'floating'}
+            onChange={(event) => {
+              const next = miniCorners.find((position) => position === event.currentTarget.value);
+              void command(next ?? 'floating');
+            }}
+          >
+            <option value="floating">janela livre</option>
+            <option value="top-left">superior esquerdo</option>
+            <option value="top-right">superior direito</option>
+            <option value="bottom-left">inferior esquerdo</option>
+            <option value="bottom-right">inferior direito</option>
+          </select>
+        ) : (
+          <small
+            className="mini-position-note"
+            title="o ambiente gráfico controla a posição da janela"
+          >
+            janela livre
+          </small>
+        )}
         <button
           className="mini-size"
           onClick={() => {
@@ -130,25 +119,37 @@ export function MiniTimer({
           }}
           aria-label={comfortable ? 'Diminuir mini timer' : 'Ampliar mini timer'}
         >
-          {comfortable ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+          {comfortable ? (
+            <PixelIcon name="minimize" size={12} />
+          ) : (
+            <PixelIcon name="maximize" size={12} />
+          )}
         </button>
       </header>
       <div className="mini-card">
         <div className="mini-context">
-          <span ref={phaseMotion} className="mini-badge" data-phase={isBreak ? 'rest' : 'focus'}>
+          <span ref={phaseMotion} className="mini-badge" data-phase={rest ? 'rest' : 'focus'}>
             {phaseLabel}
           </span>
-          <span className="mini-habit" title={habit ?? 'Sessão sem hábito vinculado'}>
-            <Link2 size={12} aria-hidden="true" />
-            <span>{habit ?? 'Sem vínculo'}</span>
+          <span
+            className="mini-habit"
+            title={timer.value.intention ?? habit ?? 'Sessão sem hábito vinculado'}
+          >
+            <PixelIcon name="link" size={12} />
+            <span>{timer.value.intention ?? habit ?? 'sem vínculo'}</span>
           </span>
         </div>
         <span ref={statusMotion} className="mini-status" role="status">
           {status}
         </span>
-        <strong ref={digitsMotion} className="mini-digits" aria-live="off">
-          {String(Math.floor(seconds / 60)).padStart(2, '0')}:
-          {String(seconds % 60).padStart(2, '0')}
+        <strong ref={digitsMotion} className="mini-digits-wrap">
+          <SlotDigits
+            className="mini-digits"
+            minutesText={String(Math.floor(seconds / 60)).padStart(2, '0')}
+            secondsText={String(seconds % 60).padStart(2, '0')}
+            running={state === 'running'}
+            reduced={reduce}
+          />
         </strong>
         {comfortable && (
           <FinishEstimate now={timer.civilNow} state={state} remaining={timer.remaining} />
@@ -156,46 +157,24 @@ export function MiniTimer({
         <div className="mini-progress" aria-hidden="true">
           <i style={{ width: `${progress}%` }} />
         </div>
-        <div className="mini-actions">
-          <button
-            className="mini-control"
-            aria-label="Manter mini timer no topo"
-            aria-pressed={pinned}
-            title={pinned ? 'Desafixar do topo' : 'Fixar no topo'}
-            onClick={() => {
-              void command('pin');
-            }}
-          >
-            <Pin size={14} aria-hidden="true" />
-            <span>{pinned ? 'Fixado' : 'Fixar'}</span>
-          </button>
+        <div className="mini-actions" inert={reviewBusy}>
           <button
             ref={actionMotion}
             data-timer-primary
             className="mini-primary"
             data-state={state}
             disabled={!timer.ready}
-            aria-disabled={timer.busy}
+            aria-disabled={timer.busy || reviewBusy}
             onClick={() => {
-              void timer.send(
-                state === 'running'
-                  ? 'pause'
-                  : state === 'paused'
-                    ? 'resume'
-                    : state === 'recovering'
-                      ? 'recover'
-                      : state === 'storage-error'
-                        ? 'retry'
-                        : 'start',
-              );
+              void timer.send(action);
             }}
           >
             {state === 'running' ? (
-              <Pause size={15} aria-hidden="true" />
+              <PixelIcon name="pause" size={12} />
             ) : (
-              <Play size={15} aria-hidden="true" />
+              <PixelIcon name="play" size={12} />
             )}
-            {label}
+            {actionLabel}
           </button>
           <button
             className="mini-control mini-leave"
@@ -205,46 +184,57 @@ export function MiniTimer({
               void command('leave');
             }}
           >
-            <Maximize2 size={14} aria-hidden="true" />
-            <span>Voltar</span>
+            <PixelIcon name="maximize" size={12} />
+            <span>voltar</span>
           </button>
         </div>
       </div>
-      <div className="mini-cycle-actions">
+      <div className="mini-cycle-actions" inert={reviewBusy}>
         {['running', 'paused', 'recovering'].includes(state) && (
           <button
             className="mini-end"
             disabled={!timer.ready || timer.busy}
             onClick={() => setConfirmEnd(true)}
           >
-            Encerrar sessão
+            encerrar sessão
           </button>
         )}
         <FocusCycleActions timer={timer} />
+        {completedFocus && (
+          <button
+            className="mini-review"
+            disabled={!timer.ready || timer.busy || reviewBusy}
+            onClick={() => {
+              void review();
+            }}
+          >
+            ver minha rotina <PixelIcon name="arrow-right" size={12} />
+          </button>
+        )}
       </div>
       {confirmEnd && (
-        <AppDialog title="Encerrar sessão" alert onCancel={() => setConfirmEnd(false)}>
-          <p>O tempo parcial será preservado, sem contar como foco concluído.</p>
+        <AppDialog surfaceRef={exit.surface} title="encerrar sessão" alert onCancel={exit.dismiss}>
+          <p>o tempo parcial será preservado, sem contar como foco concluído.</p>
           <div className="dialog-actions">
-            <button data-dialog-cancel onClick={() => setConfirmEnd(false)}>
-              Continuar sessão
+            <button data-dialog-cancel onClick={exit.dismiss}>
+              continuar sessão
             </button>
             <button
-              data-primary
+              data-danger="true"
               disabled={timer.busy}
               onClick={() => {
                 void timer.send('cancel').then((ok) => {
-                  if (ok) setConfirmEnd(false);
+                  if (ok) exit.dismiss();
                 });
               }}
             >
-              Encerrar
+              encerrar
             </button>
           </div>
         </AppDialog>
       )}
-      {(timer.error || timer.value.message) && (
-        <p role="alert">{timer.error ?? timer.value.message}</p>
+      {(reviewError || timer.error || timer.value.message) && (
+        <p role="alert">{reviewError ?? timer.error ?? timer.value.message}</p>
       )}
     </section>
   );

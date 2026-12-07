@@ -1,0 +1,7 @@
+{
+  "productName": "Krono Dev",
+  "identifier": "com.krono.desktop.dev",
+  "bundle": {
+    "active": false
+  }
+}

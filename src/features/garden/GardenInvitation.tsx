@@ -125,7 +125,7 @@ export function GardenInvitation({
     return null;
   return (
     <AppDialog
-      title="Conheça o jardim de foco"
+      title="Conheça o Jardim de foco"
       className="garden-invitation"
       onCancel={() => {
         void choose(false);
@@ -134,14 +134,13 @@ export function GardenInvitation({
       <span className="garden-invitation-symbol" aria-hidden="true">
         <Sprout size={28} />
       </span>
-      <p>Agora seus focos também podem cultivar um pequeno mundo.</p>
+      <p>Agora seus focos também restauram os quatro capítulos do Jardim de foco.</p>
       <p>
-        O tempo das sessões concluídas faz o personagem avançar por quatro capítulos. Você pode
-        acompanhar o jardim pelo Perfil, inclusive enquanto uma sessão está em andamento.
+        O tempo das sessões concluídas faz o lugar evoluir do Jardim ao Observatório. Você pode
+        acompanhar o progresso pelo Perfil, inclusive enquanto uma sessão está em andamento.
       </p>
       <p className="garden-invitation-note">
-        <span className="garden-beta">Beta</span> A arte, as animações e a progressão ainda estão em
-        construção. Você pode ativar ou ocultar o jardim nos Ajustes, sem perder seu progresso.
+        Você pode ativar ou ocultar o jardim nos Ajustes quando quiser, sem perder seu progresso.
       </p>
       {error && <p role="alert">{error}</p>}
       <div className="dialog-actions">

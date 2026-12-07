@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>instalador do krono</title>
+  <link rel="stylesheet" href="/setup.css">
+  <script defer src="/terminal.js"></script>
+  <script defer src="/setup.js"></script>
+</head>
+<body>
+  <div class="frame" data-phase="ready">
+    <header class="titlebar" id="drag-bar">
+      <div class="brand">
+        <canvas class="wordmark" width="43" height="9" role="img" aria-label="krono"></canvas>
+        <span class="terminal-tag" id="title-tag">:: setup.exe</span>
+      </div>
+      <div class="window-actions">
+        <button class="window-button" id="minimize" aria-label="minimizar">−</button>
+        <button class="window-button" id="close" aria-label="fechar">×</button>
+      </div>
+    </header>
+
+    <main>
+      <aside class="emblem" aria-hidden="true">
+        <canvas class="sigil" width="16" height="16"></canvas>
+        <span class="mode-badge" id="mode-badge">preparando</span>
+        <span class="emblem-line"></span>
+        <span class="version" id="version">windows x64</span>
+      </aside>
+
+      <section class="content" aria-labelledby="heading">
+        <div class="intro">
+          <p class="eyebrow" id="eyebrow">instalação local</p>
+          <h1 id="heading" tabindex="-1">instalar o krono</h1>
+          <p class="lead" id="lead">temporizador offline de foco, hábitos e produção para estudar no pc.</p>
+        </div>
+
+        <div class="panel" id="config">
+          <div class="destination-row">
+            <div class="destination">
+              <p class="label">pasta de instalação</p>
+              <p class="path" id="destination">carregando…</p>
+            </div>
+            <button class="button compact" id="browse" disabled>alterar pasta</button>
+          </div>
+          <label class="check-row" id="shortcut-row">
+            <input type="checkbox" id="shortcut" checked>
+            criar atalho na área de trabalho
+          </label>
+          <p class="notice" id="running" role="status" hidden>feche o krono pela bandeja do windows para continuar.</p>
+          <p class="notice error" id="error" role="alert" hidden></p>
+        </div>
+
+        <div class="panel progress" id="progress" hidden>
+          <div class="progress-head">
+            <span id="progress-label">preparando operação…</span>
+            <span class="progress-pct" id="progress-pct">0%</span>
+          </div>
+          <div class="blocks-bar" id="blocks-bar" aria-hidden="true"></div>
+          <ol class="terminal-log" id="terminal-log" aria-label="etapas da instalação">
+            <li>
+              <span class="log-cmd"><span class="log-ps">$</span> verify sha256 · verificar arquivos</span>
+              <span class="log-tag">[aguardando]</span>
+            </li>
+            <li>
+              <span class="log-cmd"><span class="log-ps">$</span> write krono.exe · copiar programa</span>
+              <span class="log-tag">[aguardando]</span>
+            </li>
+            <li>
+              <span class="log-cmd"><span class="log-ps">$</span> register windows · atalhos e registro</span>
+              <span class="log-tag">[aguardando]</span>
+            </li>
+          </ol>
+          <p id="status" class="sr-only" role="status"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-left">
+        <p id="footer-note">instalação offline · local</p>
+        <button class="button compact danger" id="uninstall-btn" hidden>desinstalar</button>
+      </div>
+      <div class="actions">
+        <button class="button" id="cancel">cancelar</button>
+        <button class="button primary" id="install" disabled>instalar</button>
+        <button class="button" id="done" hidden>concluir</button>
+        <button class="button primary" id="open" hidden>abrir krono ↗</button>
+      </div>
+    </footer>
+
+    <dialog class="terminal-dialog folder-dialog" id="folders" aria-labelledby="folders-title">
+      <div class="terminal-dialog-body">
+        <h2 id="folders-title">:: escolher pasta</h2>
+        <nav class="folder-nav" id="folder-nav" aria-label="caminho da pasta"></nav>
+        <p id="folder-status" class="notice" role="status"></p>
+        <ul id="folder-list" class="folder-list" aria-label="pastas e unidades"></ul>
+        <div>
+          <p class="label">instalar em</p>
+          <p class="path" id="folder-target">—</p>
+        </div>
+      </div>
+      <form method="dialog" class="terminal-actions">
+        <button class="button" value="standard">seletor do windows</button>
+        <button class="button" value="cancel" autofocus>cancelar</button>
+        <button class="button primary" value="select" id="select-folder" disabled>usar esta pasta</button>
+      </form>
+    </dialog>
+
+    <dialog class="terminal-dialog danger-dialog" id="downgrade" aria-labelledby="downgrade-title">
+      <div class="terminal-dialog-body">
+        <h2 id="downgrade-title">:: confirmação</h2>
+        <p class="terminal-command"><span aria-hidden="true">&gt; </span><span id="downgrade-line"></span></p>
+        <p class="path" id="downgrade-versions"></p>
+        <p class="lead">uma versão anterior pode não abrir dados criados pela versão atual.</p>
+      </div>
+      <form method="dialog" class="terminal-actions">
+        <button class="button" value="cancel" autofocus>cancelar</button>
+        <button class="button danger" value="continue" id="confirm-downgrade">voltar de versão</button>
+      </form>
+    </dialog>
+
+    <dialog class="terminal-dialog danger-dialog" id="uninstall-dialog" aria-labelledby="uninstall-title">
+      <div class="terminal-dialog-body">
+        <h2 id="uninstall-title">:: desinstalar krono</h2>
+        <p class="terminal-command"><span aria-hidden="true">&gt; </span><span id="uninstall-line"></span></p>
+        <p class="lead">o programa e os atalhos serão removidos. seus dados de estudo ficam preservados por padrão.</p>
+        <label class="check-row danger-check">
+          <input type="checkbox" id="setup-delete-data">
+          apagar também meus dados locais (foco, hábitos e preferências)
+        </label>
+      </div>
+      <form method="dialog" class="terminal-actions">
+        <button class="button" value="cancel" autofocus>cancelar</button>
+        <button class="button danger" value="remove" id="confirm-uninstall">desinstalar agora</button>
+      </form>
+    </dialog>
+  </div>
+</body>
+</html>

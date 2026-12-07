@@ -5,15 +5,13 @@ import { AsciiObject } from './icons/AsciiObject';
 import type { NavigationObject as Destination } from './icons/animation';
 export type StudyDestination = Destination;
 
-const destinations = [
-  { id: 'profile', name: 'Perfil' },
-  { id: 'focus', name: 'Foco' },
-  { id: 'habits', name: 'Hábitos' },
-  { id: 'production', name: 'Produção' },
+export const studyDestinations = [
+  { id: 'profile', name: 'perfil' },
+  { id: 'focus', name: 'foco' },
+  { id: 'habits', name: 'hábitos' },
+  { id: 'production', name: 'produção' },
+  { id: 'backup', name: 'backup' },
 ] as const;
-// Resposta criticamente amortecida, normalizada para terminar em 260 ms sem overshoot.
-const settle = (time: number) =>
-  (1 - (1 + 9 * time) * Math.exp(-9 * time)) / (1 - 10 * Math.exp(-9));
 
 interface Props {
   destination: StudyDestination;
@@ -63,13 +61,12 @@ export function StudyNavigation({
       const height = theme === 'original' ? button.height : 3;
       const now = performance.now();
       if (!continuation) animationStart.current = now;
-      const progress = continuation ? Math.min(1, (now - animationStart.current) / 260) : 0;
-      const remaining = 260 * (1 - progress),
-        initialEase = settle(progress);
+      const progress = continuation ? Math.min(1, (now - animationStart.current) / 135) : 0;
+      const remaining = Math.max(70, Math.round(135 * (1 - progress)));
       animation.current?.cancel();
-      line.style.transform = `translate(${to}px,${toY}px)`;
-      line.style.width = `${width}px`;
-      line.style.height = `${height}px`;
+      line.style.transform = `translate(${Math.round(to)}px,${Math.round(toY)}px)`;
+      line.style.width = `${Math.round(width)}px`;
+      line.style.height = `${Math.round(height)}px`;
       if (
         animate &&
         placed.current &&
@@ -80,18 +77,19 @@ export function StudyNavigation({
           Math.abs(current.height - height) > 0.1)
       ) {
         animation.current = line.animate(
-          Array.from({ length: 25 }, (_, index) => {
-            const time = index / 24;
-            const amount =
-              (settle(progress + time * (1 - progress)) - initialEase) / (1 - initialEase);
-            return {
-              transform: `translate(${from + (to - from) * amount}px,${fromY + (toY - fromY) * amount}px)`,
-              width: `${current.width + (width - current.width) * amount}px`,
-              height: `${current.height + (height - current.height) * amount}px`,
-              offset: time,
-            };
-          }),
-          { duration: remaining, easing: 'linear', iterations: 1 },
+          [
+            {
+              transform: `translate(${Math.round(from)}px,${Math.round(fromY)}px)`,
+              width: `${Math.round(current.width)}px`,
+              height: `${Math.round(current.height)}px`,
+            },
+            {
+              transform: `translate(${Math.round(to)}px,${Math.round(toY)}px)`,
+              width: `${Math.round(width)}px`,
+              height: `${Math.round(height)}px`,
+            },
+          ],
+          { duration: remaining, easing: 'steps(5, end)', iterations: 1 },
         );
         animation.current.id = 'selection-slide';
       }
@@ -123,7 +121,7 @@ export function StudyNavigation({
 
   return (
     <nav id="primary-navigation" ref={nav} className="clean-nav" aria-label="Navegação principal">
-      {destinations.map(({ id, name }) => (
+      {studyDestinations.map(({ id, name }) => (
         <button
           key={id}
           aria-label={name}

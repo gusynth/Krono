@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { NavigationObject } from './animation';
-const glyphs = { profile: '(@)', focus: '(o)', habits: '[#]', production: '|_|' };
+const glyphs = { profile: '(@)', focus: '(o)', habits: '[#]', production: '|_|', backup: '[^]' };
 export function AsciiObject({
   kind,
   activation,

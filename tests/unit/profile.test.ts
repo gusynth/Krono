@@ -4,7 +4,7 @@ import {
   preferencesSchema,
   preferenceUpdateSchema,
 } from '../../shared/contracts/desktop';
-import { profileSchema } from '../../shared/contracts/profile';
+import { dungeonAvatarIds, profileSchema } from '../../shared/contracts/profile';
 import { shellReplySchema } from '../../shared/contracts/shell-dialog';
 import { timezoneLabel } from '../../src/design/timezoneLabel';
 
@@ -27,4 +27,12 @@ it('perfil é aditivo; preferências legadas continuam válidas e nenhum caminho
   );
   expect(timezoneLabel('America/Sao_Paulo')).toBe('São Paulo');
   expect(timezoneLabel('UTC')).toBe('UTC');
+});
+
+it('oferece os 16 avatares da dungeon e mantém as escolhas anteriores válidas', () => {
+  expect(new Set(dungeonAvatarIds).size).toBe(16);
+  for (const avatar of [...dungeonAvatarIds, 'coruja']) {
+    const profile = { name: 'Ana', avatar, onboarded: true };
+    expect(preferencesSchema.parse({ ...defaultPreferences(), profile }).profile).toEqual(profile);
+  }
 });

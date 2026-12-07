@@ -9,29 +9,35 @@ export function DesktopSettings() {
     [reminderError, setReminderError] = useState<string | null>(null);
   if (!desktop.api) return null;
   const value = desktop.value?.preferences;
+  const linux = window.krono?.platform === 'linux';
+  const development = import.meta.env.DEV;
   return (
     <div className="desktop-settings">
-      <h3>Sistema</h3>
-      {!value && !desktop.error && <p>Carregando preferências…</p>}
+      <h3>sistema</h3>
+      {!value && !desktop.error && <p>carregando preferências…</p>}
       {value && (
         <>
-          <section className="settings-system-group" aria-label="Janela">
-            <h4>Janela</h4>
+          <section className="settings-system-group" aria-label="janela">
+            <h4>janela</h4>
             <label>
-              <span>Iniciar com o Windows</span>
+              <span>{linux ? 'iniciar ao entrar na sessão' : 'iniciar com o windows'}</span>
               <input
                 role="switch"
                 type="checkbox"
-                disabled={desktop.busy}
+                disabled={desktop.busy || development}
                 checked={value.startWithWindows ?? false}
                 onChange={(event) => {
                   void desktop.update({ startWithWindows: event.target.checked });
                 }}
               />
             </label>
-            <small>Disponível no aplicativo instalado. Não inicia uma sessão sozinho.</small>
+            <small>
+              {development
+                ? 'disponível no aplicativo instalado.'
+                : 'o krono abre sem iniciar o temporizador.'}
+            </small>
             <label>
-              <span>Manter na bandeja ao fechar</span>
+              <span>priorizar manter na bandeja ao fechar</span>
               <input
                 role="switch"
                 type="checkbox"
@@ -43,53 +49,32 @@ export function DesktopSettings() {
               />
             </label>
             <label>
-              <span>Pausar ao bloquear a tela</span>
+              <span>pausar ao bloquear a tela</span>
               <input
                 role="switch"
                 type="checkbox"
-                aria-disabled={desktop.busy}
-                checked={value.pauseOnLock}
+                disabled={desktop.busy || !desktop.value?.screenLockAvailable}
+                checked={Boolean(desktop.value?.screenLockAvailable && value.pauseOnLock)}
                 onChange={(event) => {
                   void desktop.update({ pauseOnLock: event.target.checked });
                 }}
               />
             </label>
+            {!desktop.value?.screenLockAvailable && (
+              <small>o aviso de bloqueio de tela está indisponível nesta sessão.</small>
+            )}
           </section>
-          <section className="settings-system-group" aria-label="Jardim de foco">
-            <h4>Jardim de foco · Beta</h4>
-            <label>
-              <span>Mostrar jardim no Perfil</span>
-              <input
-                type="checkbox"
-                role="switch"
-                disabled={desktop.busy}
-                checked={value.garden?.enabled ?? value.garden?.introductionSeen ?? false}
-                onChange={(event) => {
-                  void desktop.update({
-                    garden: {
-                      version: 1,
-                      introductionSeen: value.garden?.introductionSeen ?? false,
-                      enabled: event.target.checked,
-                    },
-                  });
-                }}
-              />
-            </label>
-            <small>
-              Uma evolução visual ligada às sessões concluídas. Ocultar não apaga seu progresso.
-            </small>
-          </section>
-          <section className="settings-system-group" aria-label="Avisos">
-            <h4>Avisos</h4>
+          <section className="settings-system-group" aria-label="avisos">
+            <h4>avisos</h4>
             <div className="reminder-setting">
               <label>
-                <span>Lembrete diário de hábitos</span>
+                <span>lembrete diário de hábitos</span>
                 <input
-                  aria-label="Lembrete diário de hábitos"
+                  aria-label="lembrete diário de hábitos"
                   type="text"
                   className="reminder-time"
                   inputMode="numeric"
-                  placeholder="HH:MM"
+                  placeholder="hh:mm"
                   maxLength={5}
                   disabled={desktop.busy}
                   value={reminderDraft ?? value.habitReminder ?? ''}
@@ -107,7 +92,7 @@ export function DesktopSettings() {
                     if (reminderDraft === null) return;
                     const time = event.currentTarget.value.trim();
                     if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
-                      setReminderError('Use um horário entre 00:00 e 23:59.');
+                      setReminderError('use um horário entre 00:00 e 23:59.');
                       return;
                     }
                     void desktop.update({ habitReminder: time || null }).then((ok) => {
@@ -125,16 +110,16 @@ export function DesktopSettings() {
                   void desktop.update({ habitReminder: null });
                 }}
               >
-                Desativar lembrete
+                desativar lembrete
               </button>
             </div>
             {reminderError && <p role="alert">{reminderError}</p>}
             <small>
-              Somente enquanto o Krono estiver aberto, se houver hábitos pendentes e notificações
-              ativadas. Sem recuperar avisos atrasados.
+              somente enquanto o krono estiver aberto, se houver hábitos pendentes e notificações
+              ativadas. sem recuperar avisos atrasados.
             </small>
             <label>
-              <span>Notificação ao concluir</span>
+              <span>notificação ao concluir</span>
               <input
                 role="switch"
                 type="checkbox"
@@ -149,11 +134,11 @@ export function DesktopSettings() {
           <section
             className="settings-system-group desktop-audio"
             role="group"
-            aria-label="Áudio do aplicativo"
+            aria-label="áudio do aplicativo"
           >
-            <h4>Áudio</h4>
+            <h4>áudio</h4>
             <label>
-              <span>Som ao concluir</span>
+              <span>som ao concluir</span>
               <input
                 role="switch"
                 type="checkbox"
@@ -165,7 +150,7 @@ export function DesktopSettings() {
               />
             </label>
             <div className="desktop-volume-row">
-              <span id="desktop-volume-label">Volume do aplicativo</span>
+              <span id="desktop-volume-label">volume do aplicativo</span>
               <div className="desktop-volume-controls">
                 <input
                   aria-labelledby="desktop-volume-label"
@@ -209,17 +194,17 @@ export function DesktopSettings() {
                       .then((result) =>
                         setPreview(
                           result === 'finished'
-                            ? 'Prévia concluída. O volume do Windows não foi alterado.'
+                            ? 'prévia concluída. o volume do sistema não foi alterado.'
                             : result === 'disabled'
-                              ? 'Som desativado.'
-                              : 'Não foi possível reproduzir a prévia.',
+                              ? 'som desativado.'
+                              : 'não foi possível reproduzir a prévia.',
                         ),
                       )
-                      .catch(() => setPreview('Não foi possível reproduzir a prévia.'))
+                      .catch(() => setPreview('não foi possível reproduzir a prévia.'))
                       .finally(() => setPlaying(false));
                   }}
                 >
-                  Testar som
+                  testar som
                 </button>
               </div>
             </div>
@@ -229,7 +214,7 @@ export function DesktopSettings() {
           </section>
         </>
       )}
-      {desktop.busy && <p role="status">Salvando preferência…</p>}
+      {desktop.busy && <p role="status">salvando preferência…</p>}
       {(desktop.error || desktop.value?.error) && (
         <p role="alert">{desktop.error ?? desktop.value?.error}</p>
       )}

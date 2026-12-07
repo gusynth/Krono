@@ -1,5 +1,7 @@
+import { flushSync } from 'react-dom';
+import { applyPopoverPosition, dismissPopoverOnEscape, usePopoverPosition } from './usePopoverPosition';
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { PixelIcon } from './PixelIcons';
 
 interface Option {
   value: string;
@@ -20,8 +22,7 @@ export function CompactSelect({
   disabled?: boolean;
   busy?: boolean;
 }) {
-  const id = useId(),
-    anchor = `--choice-${id.replace(/\W/g, '')}`;
+  const id = useId();
   const popup = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false),
@@ -29,6 +30,7 @@ export function CompactSelect({
   const shown = options.filter((option) =>
     option.label.toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR')),
   );
+  usePopoverPosition(open, popup, trigger, 3);
   useLayoutEffect(() => {
     if (open) {
       const element =
@@ -85,7 +87,6 @@ export function CompactSelect({
         disabled={disabled}
         aria-disabled={busy}
         popoverTarget={id}
-        style={{ anchorName: anchor }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
@@ -94,15 +95,29 @@ export function CompactSelect({
         }}
       >
         <span>{options.find((option) => option.value === value)?.label ?? 'Selecionar'}</span>
-        <ChevronDown size={13} aria-hidden="true" />
+        <PixelIcon name="chevron-down" size={12} />
       </button>
       <div
         ref={popup}
         id={id}
         popover="auto"
+        data-viewport-popover
         className="choice-popover"
-        style={{ positionAnchor: anchor }}
-        onKeyDown={move}
+        onBeforeToggle={(event) => {
+          if ((event.nativeEvent as ToggleEvent).newState === 'open') {
+            flushSync(() => {
+              setQuery('');
+              setOpen(true);
+            });
+            if (popup.current && trigger.current) {
+              applyPopoverPosition(popup.current, trigger.current, 3);
+            }
+          }
+        }}
+        onKeyDown={(event) => {
+          dismissPopoverOnEscape(event, trigger.current);
+          if (!event.defaultPrevented) move(event);
+        }}
         onToggle={(event) => {
           const expanded = (event.nativeEvent as ToggleEvent).newState === 'open';
           setOpen(expanded);
@@ -134,7 +149,7 @@ export function CompactSelect({
                 }}
               >
                 <span>{option.label}</span>
-                {value === option.value && <Check size={15} aria-hidden="true" />}
+                {value === option.value && <PixelIcon name="check" size={12} />}
               </button>
             ))}
           {open && !shown.length && <p role="status">Nenhum resultado.</p>}

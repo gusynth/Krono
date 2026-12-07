@@ -1,0 +1,473 @@
+/* Geometry is shared by every theme; theme sheets own color and motion. */
+.clean-study {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-label: var(--space-2);
+  --space-controls: var(--space-3);
+  --space-group: var(--space-6);
+  --page-margin: var(--space-8);
+  --page-max-width: 1040px;
+  --control-height: 40px;
+  --icon-target: 36px;
+  --control-radius: 8px;
+  --card-radius: 12px;
+  --dialog-radius: 16px;
+  --card-padding: var(--space-6);
+}
+.clean-study :where(h4, ul, ol) {
+  margin: 0;
+}
+.clean-study[data-theme][data-navigation] .clean-main {
+  width: 100%;
+  max-width: none;
+  padding: var(--page-margin);
+}
+.clean-study[data-theme][data-navigation] .clean-page {
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+.clean-study[data-theme]
+  .clean-page
+  > :is(
+    .clean-heading,
+    .profile-route,
+    .focus-workspace,
+    .habit-route,
+    .production-route,
+    .backup-route,
+    .clean-empty
+  ) {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  margin-top: 0;
+}
+.clean-study[data-theme] .clean-page > .clean-heading {
+  margin-bottom: var(--space-group);
+}
+.clean-study[data-theme] .full-interface > .window-titlebar {
+  background: var(--clean-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.clean-study .full-interface:has(> .window-titlebar) .shell-layout {
+  padding-top: 36px;
+}
+.clean-study[data-theme][data-navigation] .full-interface:has(> .window-titlebar) .shell-content {
+  padding-top: 0;
+}
+.clean-study[data-theme][data-navigation] .full-interface:has(> .window-titlebar) .clean-main {
+  padding-top: var(--page-margin);
+}
+html[data-window-fullscreen] .clean-study .full-interface:has(> .window-titlebar) .shell-layout,
+html[data-native-frame] .clean-study .full-interface:has(> .window-titlebar) .shell-layout {
+  padding-top: 0;
+}
+.clean-study[data-theme][data-navigation='side'] .clean-header {
+  padding: var(--space-8) var(--space-4) var(--space-6);
+  gap: var(--space-group);
+}
+.clean-study[data-navigation='side'] .shell-brand-row {
+  padding-inline: var(--space-2);
+}
+.clean-study[data-navigation='side'] .shell-brand-content {
+  display: flex;
+  align-items: center;
+  height: auto;
+  min-height: 40px;
+}
+.clean-study[data-navigation='side'][data-collapsed='true'] .shell-brand-row {
+  padding-inline: 0;
+  justify-content: center;
+}
+.clean-study[data-theme][data-navigation='side'] .clean-nav {
+  gap: var(--space-2);
+}
+.clean-study[data-theme][data-navigation='side'] .clean-nav button {
+  min-height: 44px;
+  height: auto;
+  padding: 8px 12px;
+  border-radius: var(--control-radius);
+}
+.clean-study[data-theme][data-navigation='side'] .clean-selection::before {
+  inset: 10px auto 10px 0;
+}
+.clean-study[data-navigation='side'] .clean-header-actions {
+  padding-top: var(--space-4);
+}
+.clean-study[data-navigation='side'] .clean-header-actions button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: var(--control-radius);
+}
+.clean-study[data-navigation='side'][data-collapsed='true'] .clean-nav button {
+  padding-inline: 0;
+}
+
+/* Controls share geometry without sizing dropdown options, calendar days or switches. */
+.clean-study[data-theme]
+  :is(
+    .compact-select > button,
+    .date-control,
+    .date-control input,
+    .production-filters > button,
+    .habits-toolbar .habit-search,
+    .habit-organize-btn,
+    .habit-switch-chip,
+    .habit-form input:not([type='checkbox']):not([type='radio']),
+    .backup-actions button,
+    .drive-backup-files button,
+    .drive-notice-actions button,
+    .clean-modes,
+    .preset-popover > .study-popover-trigger,
+    .mini-launch,
+    .pomodoro-form input:not([type='checkbox']),
+    .pomodoro-form .settings-save
+  ) {
+  min-height: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--control-radius);
+}
+.clean-study[data-theme]
+  :is(
+    .popover-close,
+    .settings-close,
+    .garden-close,
+    .day-dialog-close,
+    .mini-control,
+    .mini-size
+  ) {
+  min-height: var(--icon-target);
+  min-width: var(--icon-target);
+  border-radius: var(--control-radius);
+}
+.clean-study[data-theme] .app-dialog {
+  border-radius: var(--dialog-radius);
+}
+.clean-study[data-theme] .form-field {
+  gap: var(--space-label);
+}
+.clean-study[data-theme] .focus-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+.clean-study[data-theme]
+  .focus-stage
+  > :is(.focus-intention-slot, .chronos-astrolabe-wrap, .focus-advance-mode, .clean-mode-row) {
+  margin-block: 0;
+}
+.clean-study[data-theme] .focus-stage .clean-controls {
+  margin: var(--space-2) auto 0;
+  gap: var(--space-controls);
+}
+.clean-study[data-theme] .focus-stage .focus-intention-slot {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.clean-study[data-theme] .focus-stage .focus-intention-box {
+  width: min(440px, 100%);
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border-radius: var(--control-radius);
+}
+.clean-study[data-theme] .focus-stage .focus-intention-input {
+  font-size: 14px;
+}
+.clean-study[data-theme] .focus-advance-mode {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.clean-study[data-theme] .focus-workspace {
+  gap: var(--space-group);
+}
+.clean-study[data-theme='original'] .clean-page > .focus-workspace {
+  max-width: 720px;
+  margin-inline: auto;
+}
+.clean-study[data-theme] .clean-mode-row {
+  gap: var(--space-controls);
+}
+.clean-study[data-theme] .clean-context {
+  width: 100%;
+  max-width: none;
+  border-top: 1px solid var(--clean-border);
+  border-bottom: 0;
+  padding: var(--space-group) 0 0;
+}
+.clean-study[data-theme='original'] .clean-context {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  border-radius: var(--card-radius);
+  background: var(--clean-surface);
+  border: 1px solid var(--clean-border);
+}
+.clean-study[data-theme] .clean-context > div + div {
+  border-left-color: var(--clean-border);
+}
+.clean-study[data-theme] .clean-context small {
+  font-size: 13px;
+}
+.clean-study[data-theme] .pomodoro-form .popover-title {
+  margin-bottom: 0;
+  padding: 20px 24px 16px;
+}
+.clean-study[data-theme] .saved-presets {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ui-edge);
+}
+.clean-study[data-theme] :is(.saved-presets, .backup-explanation) > .detail-trigger {
+  padding-inline: 0;
+}
+.clean-study[data-theme] .mini-cycle-actions {
+  min-height: 28px;
+}
+
+/* The banner lives outside main, so it needs the same optical inset. */
+.clean-study[data-theme] .drive-newer-notice {
+  width: min(var(--page-max-width), calc(100% - 2 * var(--page-margin)));
+  margin-inline: auto;
+  padding: 16px 20px;
+  gap: 12px 16px;
+}
+.drive-newer-notice > [role='status'],
+.drive-upload-copy {
+  display: grid;
+  gap: var(--space-1);
+}
+.drive-newer-notice > [role='status'] p {
+  margin: 0;
+}
+.clean-study[data-theme] .backup-route {
+  gap: var(--space-group);
+}
+.clean-study[data-theme] .backup-route .backup-card {
+  padding: var(--card-padding);
+  border-radius: var(--card-radius);
+  background: var(--clean-surface);
+  border: 1px solid var(--clean-border);
+}
+.clean-study[data-theme] .drive-backup-files {
+  margin-top: var(--space-group);
+}
+.clean-study[data-theme] .drive-backup-files li {
+  padding: 16px 0;
+  gap: 12px 16px;
+  align-items: center;
+}
+.drive-backup-files li > span {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.drive-backup-files li strong {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.drive-backup-files .drive-file-date {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  gap: 6px;
+}
+.backup-route :is(.backup-cloud-modes > div, .backup-preference) {
+  padding: 12px 0;
+  border-block: 1px solid var(--clean-border);
+  margin-bottom: 16px;
+}
+.backup-route .drive-upload-state {
+  margin: 16px 0;
+  padding: 12px 16px;
+  gap: 12px;
+  border-radius: 8px;
+}
+.drive-upload-state:not([data-state='sending']) {
+  grid-template-columns: auto 1fr;
+}
+.drive-upload-state:not([data-state='sending']) .drive-upload-track {
+  display: none;
+}
+.clean-study .backup-route .backup-actions {
+  margin-top: 16px;
+  gap: 8px;
+}
+.backup-card > :is([role='status'], [role='alert']) {
+  margin-top: 12px;
+}
+.clean-study[data-theme]
+  :is(.backup-route, .backup-drive-dialog, .introduction-footer)
+  button[data-primary='true']:not(:disabled) {
+  background: var(--clean-focus);
+  color: var(--clean-ink);
+}
+.clean-study .backup-confirm {
+  background: var(--ui-popup);
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--ui-control-edge);
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+}
+.backup-confirm label {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.backup-route .backup-explanation {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--clean-border);
+}
+.backup-explanation[open] p {
+  margin-top: 8px;
+}
+
+/* Each dashboard uses the page ruler above and its own internal groups. */
+.clean-study[data-theme] .production-filters {
+  gap: var(--space-controls);
+  align-items: end;
+}
+.clean-study .kairos-breakdown[open] .kairos-periods,
+.production-intensity {
+  margin-top: 12px;
+}
+.clean-study .production-goal-form {
+  grid-template-columns: 1fr;
+  margin-top: 16px;
+}
+.clean-study .session-pagination {
+  border-block: 0;
+}
+.clean-study[data-theme] .profile-route {
+  display: grid;
+  gap: var(--space-group);
+}
+.clean-study[data-theme]
+  .profile-route
+  > :is(.daily-review, .profile-week, .profile-launches, .profile-identity) {
+  margin-block: 0;
+}
+.clean-study[data-theme] :is(.daily-review, .profile-week, .routine-step, .garden-entry) {
+  padding: var(--card-padding);
+  border-radius: var(--card-radius);
+}
+.clean-study[data-theme] .daily-review {
+  background: var(--clean-surface);
+  border: 1px solid var(--clean-border);
+}
+.clean-study .daily-review :is(ul, .daily-review-note) {
+  margin: 0;
+}
+.clean-study[data-theme='original'] .profile-route h2 {
+  font-family: var(--editorial-serif);
+}
+.clean-study[data-theme] .habits-today {
+  background: var(--clean-surface);
+  gap: var(--space-group);
+}
+.clean-study .habit-extra .history-content > .habit-consistency {
+  padding-top: 16px;
+}
+.clean-study .habit-secondary-actions .history-content {
+  gap: 8px;
+}
+.clean-study .habit-form > h2 {
+  margin-bottom: 16px;
+}
+.clean-study .garden-landscape .garden-heading,
+.clean-study .garden-work-state,
+.clean-study .garden-journal h4 {
+  margin-top: 12px;
+}
+.clean-study .garden-body :is(.garden-heading, .garden-introduction) h3 {
+  margin-bottom: 8px;
+}
+.clean-study[data-theme] .settings-dialog[open] {
+  overflow: hidden;
+  max-height: calc(100dvh - 40px);
+}
+.clean-study[data-theme] .settings-dialog .settings-content {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 90px);
+  overflow: hidden;
+}
+.clean-study .settings-content > :is(h2, .settings-sections) {
+  flex-shrink: 0;
+}
+.clean-study[data-theme] .settings-dialog:has(#system-settings:not([hidden])) .settings-pages,
+.clean-study[data-theme] .settings-dialog .settings-pages {
+  overflow: auto;
+  min-height: 0;
+}
+.clean-study .settings-system-group {
+  display: grid;
+  gap: 16px;
+}
+.clean-study .settings-system-group > label:has(+ small) {
+  margin-bottom: -12px;
+}
+.clean-study .settings-system-group + .settings-system-group {
+  margin-top: 24px;
+}
+.clean-study .settings-pages .maintenance-settings {
+  border-top: none;
+}
+.clean-study .settings-about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.clean-study .settings-about-actions button {
+  margin: 0;
+}
+@media (max-width: 960px) {
+  .clean-study .kairos-periods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clean-study[data-theme] .production-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+    padding-block: 16px;
+  }
+  .clean-study[data-theme] .production-metrics > div {
+    margin-block: 0;
+  }
+  .clean-study[data-theme] .production-metrics > div:nth-child(even) {
+    border-right: none;
+  }
+}
+@media (max-width: 900px) {
+  .clean-study {
+    --page-margin: 20px;
+    --card-padding: 16px;
+  }
+}
+@media (max-width: 900px), (max-height: 640px) {
+  .clean-study[data-theme][data-navigation='side'] .clean-header {
+    padding: 20px 12px;
+    gap: 16px;
+  }
+  .clean-study .introduction-body {
+    padding: 16px 24px;
+    gap: 12px;
+  }
+  .clean-study .introduction-screens img {
+    max-height: 18vh;
+    object-fit: contain;
+  }
+  .clean-study .introduction-footer {
+    padding-block: 12px;
+  }
+}

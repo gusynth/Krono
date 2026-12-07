@@ -1,12 +1,29 @@
 import { useEffect, useState } from 'react';
 import type { WindowControlState } from '../../shared/contracts/window-control';
 
+const controlShapes = {
+  minimize: 'M2 6h8v2H2z',
+  maximize: 'M2 2h8v8H2zM3 3v6h6V3z',
+  restore: 'M4 1h7v7H9V7h1V2H5v1H4zM1 4h7v7H1zM2 5v5h5V5z',
+  close:
+    'M2 2h2v2H2zM8 2h2v2H8zM4 4h1v1H4zM7 4h1v1H7zM5 5h2v2H5zM4 7h1v1H4zM7 7h1v1H7zM2 8h2v2H2zM8 8h2v2H8z',
+};
+
+function WindowGlyph({ kind }: { kind: keyof typeof controlShapes }) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
+      <path d={controlShapes[kind]} fill="currentColor" fillRule="evenodd" />
+    </svg>
+  );
+}
+
 interface Overlay extends EventTarget {
   visible: boolean;
 }
 
 export function WindowTitlebar({ compact = false }: { compact?: boolean }) {
-  const desktop = Boolean(typeof window !== 'undefined' && window.krono?.timer);
+  const nativeFrame = Boolean(typeof window !== 'undefined' && window.krono?.nativeFrame);
+  const desktop = !nativeFrame && Boolean(typeof window !== 'undefined' && window.krono?.timer);
   const overlay =
     typeof navigator !== 'undefined'
       ? (navigator as Navigator & { windowControlsOverlay?: Overlay }).windowControlsOverlay
@@ -40,8 +57,8 @@ export function WindowTitlebar({ compact = false }: { compact?: boolean }) {
 
   return (
     <>
-      <div className="window-titlebar" data-testid="window-titlebar">
-        <span>Krono</span>
+      <div className="window-titlebar" data-testid="window-titlebar" data-tauri-drag-region>
+        <span>krono</span>
       </div>
       {desktop && (
         <div className="window-controls" aria-label="Controles da janela">
@@ -54,16 +71,7 @@ export function WindowTitlebar({ compact = false }: { compact?: boolean }) {
               void window.krono?.windowControl?.command('minimize');
             }}
           >
-            <svg
-              width="10"
-              height="2"
-              viewBox="0 0 10 2"
-              fill="none"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <rect width="10" height="1.5" rx="0.75" fill="currentColor" />
-            </svg>
+            <WindowGlyph kind="minimize" />
           </button>
           {!compact && (
             <button
@@ -75,51 +83,7 @@ export function WindowTitlebar({ compact = false }: { compact?: boolean }) {
                 void window.krono?.windowControl?.command('maximize');
               }}
             >
-              {maximized ? (
-                <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 10 10"
-                  fill="none"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <rect
-                    x="2.5"
-                    y="0.75"
-                    width="6.75"
-                    height="6.75"
-                    rx="1.5"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                  />
-                  <path
-                    d="M0.75 3.5V8.25C0.75 9.07843 1.42157 9.75 2.25 9.75H7"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              ) : (
-                <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 10 10"
-                  fill="none"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <rect
-                    x="0.75"
-                    y="0.75"
-                    width="8.5"
-                    height="8.5"
-                    rx="2"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                  />
-                </svg>
-              )}
+              <WindowGlyph kind={maximized ? 'restore' : 'maximize'} />
             </button>
           )}
           <button
@@ -131,21 +95,7 @@ export function WindowTitlebar({ compact = false }: { compact?: boolean }) {
               void window.krono?.windowControl?.command('close');
             }}
           >
-            <svg
-              width="10"
-              height="10"
-              viewBox="0 0 10 10"
-              fill="none"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                strokeLinecap="round"
-              />
-            </svg>
+            <WindowGlyph kind="close" />
           </button>
         </div>
       )}

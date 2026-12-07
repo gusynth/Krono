@@ -23,6 +23,7 @@ export const timerConfigurationSchema = z
     longBreakMinutes: z.number().int().min(1).max(120),
     longEvery: z.number().int().min(1).max(12),
     proportional: z.boolean(),
+    autoAdvance: z.boolean().optional(),
   })
   .strict();
 export const defaultTimerConfiguration = {
@@ -57,7 +58,9 @@ export const timerSessionSchema = z
     startedUtcMs: z.number().int().nonnegative(),
     segments: z.array(segmentSchema),
     habitId: z.string().uuid().nullable().optional(),
+    intention: z.string().max(100).nullable().optional(),
     singleFocus: z.boolean().optional(),
+    autoAdvance: z.boolean().optional(),
   })
   .strict();
 export const timerRecordSchema = z
@@ -130,6 +133,7 @@ export const timerCommandSchema = z
     preset: presetSchema.optional(),
     configuration: timerConfigurationSchema.optional(),
     singleFocus: z.boolean().optional(),
+    intention: z.string().max(100).nullable().optional(),
   })
   .strict();
 export const timerSnapshotSchema = z
@@ -148,11 +152,13 @@ export const timerSnapshotSchema = z
     durationMs: z.number().int().positive().nullable(),
     message: z.string().nullable(),
     habitId: z.string().uuid().nullable().optional(),
+    intention: z.string().max(100).nullable().optional(),
     configuration: timerConfigurationSchema.optional(),
     activePreset: presetSchema.optional(),
     singleFocus: z.boolean().optional(),
     canEndCycle: z.boolean().optional(),
     focusCompleted: z.boolean().optional(),
+    autoAdvance: z.boolean().optional(),
   })
   .strict();
 export const timerReplySchema = z
@@ -172,6 +178,21 @@ export interface TimerAPI {
   read: () => Promise<TimerSnapshot>;
   command: (command: TimerCommand) => Promise<TimerReply>;
   subscribe: (listener: (snapshot: TimerSnapshot) => void) => () => void;
+}
+
+/** One signal per durable completion, including a direct automatic phase change. */
+export function observeTimerHistory(changed: () => void) {
+  let previous: TimerSnapshot | undefined;
+  return (next: TimerSnapshot) => {
+    if (previous && next.revision < previous.revision) return;
+    const terminal = next.state === 'idle' || next.state === 'awaiting-next';
+    const update = previous
+      ? next.cycle !== previous.cycle ||
+        (terminal && (previous.sessionId !== next.sessionId || previous.state !== next.state))
+      : next.cycle > 0 && (terminal || next.phase.includes('break'));
+    previous = next;
+    if (update) changed();
+  };
 }
 
 /** Uma resposta antiga com a mesma revisão durável não pode apagar um erro de gravação. */

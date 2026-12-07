@@ -1,5 +1,7 @@
+import { observeTimerHistory } from '../../../shared/contracts/timer';
 import { useEffect, useState } from 'react';
 import { goalsSnapshotSchema, type GoalsSnapshot } from '../../../shared/contracts/production';
+import { refreshBatch } from '../../design/refreshBatch';
 import { durationLabel } from './format';
 export function DailyGoalContext({ active }: { active: boolean }) {
   const [value, setValue] = useState<GoalsSnapshot | null>(null),
@@ -26,21 +28,23 @@ export function DailyGoalContext({ active }: { active: boolean }) {
         if (alive && ticket === sequence) setError(true);
       }
     };
+    const batch = refreshBatch(() => {
+      void read();
+    });
     const resume = () => {
-      if (!document.hidden) void read();
+      if (!document.hidden) batch.schedule();
     };
     void read();
     const off = api.subscribe(() => {
-        void read();
+        batch.schedule();
       }),
-      offTimer = window.krono?.timer?.subscribe((snapshot) => {
-        if (['idle', 'awaiting-next'].includes(snapshot.state)) void read();
-      });
+      offTimer = window.krono?.timer?.subscribe(observeTimerHistory(() => batch.schedule()));
     window.addEventListener('focus', resume);
     document.addEventListener('visibilitychange', resume);
     return () => {
       alive = false;
       clearTimeout(timeout);
+      batch.cancel();
       off();
       offTimer?.();
       window.removeEventListener('focus', resume);
@@ -50,14 +54,14 @@ export function DailyGoalContext({ active }: { active: boolean }) {
   return (
     <strong>
       {error
-        ? 'Meta indisponível'
+        ? 'meta indisponível'
         : value?.daily.definition?.targetMs
           ? `${durationLabel(value.daily.actualMs)} / ${durationLabel(value.daily.definition.targetMs)}`
           : value?.daily.pending?.targetMs
-            ? 'Meta agendada'
+            ? 'meta agendada'
             : window.krono?.production && !value
-              ? 'Carregando…'
-              : 'Sem meta'}
+              ? 'carregando…'
+              : 'sem meta'}
     </strong>
   );
 }

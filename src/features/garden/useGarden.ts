@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gardenSnapshotSchema, type GardenSnapshot } from '../../../shared/contracts/garden';
-import { timerSnapshotSchema } from '../../../shared/contracts/timer';
+import { observeTimerHistory, timerSnapshotSchema } from '../../../shared/contracts/timer';
 import { refreshBatch } from '../../design/refreshBatch';
 
 export function useGarden(active: boolean) {
@@ -25,22 +25,17 @@ export function useGarden(active: boolean) {
   }, [active, api]);
   useEffect(() => {
     if (!active || !api) return;
-    let alive = true,
-      lastKey: string | undefined;
+    let alive = true;
     const batch = refreshBatch(() => {
       void refresh();
     });
+    const historyChanged = observeTimerHistory(() => batch.schedule());
     const accept = (raw: unknown) => {
       try {
         const s = timerSnapshotSchema.parse(raw);
         if (!alive) return;
         setWorking(s.state === 'running' && (s.phase === 'focus' || s.phase === 'free'));
-        const key = `${s.sessionId}:${s.state}`;
-        if (key !== lastKey) {
-          if (lastKey !== undefined && (s.state === 'awaiting-next' || s.state === 'idle'))
-            batch.schedule();
-          lastKey = key;
-        }
+        historyChanged(s);
       } catch {
         if (alive) setWorking(false);
       }

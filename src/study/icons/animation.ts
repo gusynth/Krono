@@ -1,4 +1,4 @@
-export type NavigationObject = 'profile' | 'focus' | 'habits' | 'production';
+export type NavigationObject = 'profile' | 'focus' | 'habits' | 'production' | 'backup';
 export interface ObjectGesture {
   part: string;
   frames: Keyframe[];
@@ -95,6 +95,17 @@ export const objectGestures: Record<NavigationObject, ObjectGesture[]> = {
       ],
     },
   ],
+  backup: [
+    {
+      part: 'backup-arrow',
+      duration: 420,
+      frames: [
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(-4px)', offset: 0.4 },
+        { transform: 'translateY(0)' },
+      ],
+    },
+  ],
   production: [0, 1, 2].map((index) => ({
     part: `bar-${index}`,
     duration: 1800,
@@ -115,11 +126,31 @@ export const objectGestures: Record<NavigationObject, ObjectGesture[]> = {
   })),
 };
 
+const inkGestures: Record<NavigationObject, [string, string]> = {
+  profile: ['profile-head', 'rotate(-5deg)'],
+  focus: ['hand', 'rotate(9deg)'],
+  habits: ['check', 'scale(.85)'],
+  production: ['bars', 'scaleY(.82)'],
+  backup: ['backup-arrow', 'translateY(-2px)'],
+};
+
 export function animateObject(
   root: SVGSVGElement,
   kind: NavigationObject,
   reflections: boolean,
+  ink = false,
 ): Animation[] {
+  if (ink) {
+    const [name, transform] = inkGestures[kind];
+    const part = root.querySelector<SVGElement>(`[data-part="${name}"]`);
+    if (!part) return [];
+    return [
+      part.animate([{ transform: 'none' }, { transform }, { transform: 'none' }], {
+        duration: 200,
+        easing: 'ease-in-out',
+      }),
+    ];
+  }
   return objectGestures[kind].flatMap((gesture) => {
     if (gesture.decorativeLight && !reflections) return [];
     const part = root.querySelector<SVGElement>(`[data-part="${gesture.part}"]`);

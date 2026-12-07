@@ -12,6 +12,7 @@ export function ShellDialog() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false);
   const returnFocus = useRef(true);
+  const responding = useRef(false);
   useEffect(() => {
     if (!api) return;
     let alive = true,
@@ -41,7 +42,8 @@ export function ShellDialog() {
     };
   }, [api]);
   async function respond(choice: ShellChoice) {
-    if (!api || !request || busy) return;
+    if (!api || !request || responding.current) return;
+    responding.current = true;
     returnFocus.current = choice === 'cancel';
     setBusy(true);
     try {
@@ -50,6 +52,7 @@ export function ShellDialog() {
     } catch {
       setError(true);
     } finally {
+      responding.current = false;
       setBusy(false);
     }
   }
@@ -58,55 +61,68 @@ export function ShellDialog() {
     <AppDialog
       key={request.id}
       restoreFocus={returnFocus}
-      title={request.kind === 'hide' ? 'Manter o Krono na bandeja?' : 'Sair do Krono?'}
+      icon="exit-app"
+      className="shell-close-dialog"
+      title="fechar o krono?"
       onCancel={() => {
         void respond('cancel');
       }}
     >
       <p>
-        {request.kind === 'hide'
-          ? 'A janela será escondida. Use o ícone K na bandeja para voltar ao aplicativo ou sair.'
-          : 'Há uma sessão ativa ou aguardando recuperação. O temporizador não funciona com o aplicativo encerrado.'}
+        {request.canHide
+          ? 'mantenha o krono na bandeja para reabrir pelo ícone quando quiser, ou feche o aplicativo.'
+          : 'feche o aplicativo ou cancele para continuar nesta janela.'}
       </p>
       {request.storageError ? (
         <p role="alert">
-          Há uma falha ao salvar. Somente o último registro confirmado poderá ser recuperado.
+          há uma falha ao salvar. somente o último registro confirmado poderá ser recuperado.
         </p>
       ) : (
-        request.running && request.kind === 'hide' && <p>O temporizador continuará em andamento.</p>
+        request.running && (
+          <p className="shell-close-note">
+            {request.canHide ? 'na bandeja, o temporizador continua rodando. ' : ''}ao fechar, a
+            sessão atual é pausada.
+          </p>
+        )
       )}
-      {error && <p role="alert">Não foi possível confirmar a ação. Tente novamente.</p>}
-      <div className="dialog-actions">
+      {error && <p role="alert">não foi possível confirmar a ação. tente novamente.</p>}
+      <div className="dialog-actions shell-dialog-actions">
         <button
+          type="button"
+          className="shell-btn-cancel"
           autoFocus
           disabled={busy}
           onClick={() => {
             void respond('cancel');
           }}
         >
-          Cancelar
+          cancelar
         </button>
-        {request.kind === 'quit' && (
+        <div className="shell-dialog-right">
           <button
+            type="button"
+            data-danger="true"
+            data-primary={request.kind === 'quit' && !request.canHide ? 'true' : undefined}
             disabled={busy}
             onClick={() => {
               void respond('quit');
             }}
           >
-            Pausar e sair
+            fechar
           </button>
-        )}
-        {request.canHide && (
-          <button
-            data-primary="true"
-            disabled={busy}
-            onClick={() => {
-              void respond('hide');
-            }}
-          >
-            {request.kind === 'hide' ? 'Manter na bandeja' : 'Continuar na bandeja'}
-          </button>
-        )}
+          {request.canHide && (
+            <button
+              type="button"
+              data-primary="true"
+              disabled={busy}
+              onClick={() => {
+                void respond('hide');
+              }}
+            >
+              manter na bandeja
+            </button>
+          )}
+        </div>
       </div>
     </AppDialog>
   );

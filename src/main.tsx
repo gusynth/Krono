@@ -1,14 +1,12 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { installTauriKronoBridge } from './bridge/tauri-krono';
 import { App } from './app/App';
-import './study/clean.css';
-import './study/refinement.css';
-import './study/profile.css';
-import './study/themes.css';
-import './study/warm-shell.css';
-import './features/welcome/welcome.css';
-import './study/hellenic.css';
-import './study/usability.css';
+import '@fontsource/jersey-15/400.css';
+import '@fontsource-variable/jetbrains-mono';
+import './study/interface.css';
+
+installTauriKronoBridge();
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

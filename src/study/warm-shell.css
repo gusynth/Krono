@@ -1024,6 +1024,9 @@
   gap: 8px 12px;
   min-height: 36px;
 }
+.focus-secondary-actions:not(:has(> button:not([data-available='false']))) {
+  display: none;
+}
 .focus-secondary-actions .clean-reset[data-available='false'] {
   display: none;
 }

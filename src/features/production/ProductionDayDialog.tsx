@@ -1,4 +1,5 @@
-import { X } from 'lucide-react';
+import { useDialogDismiss } from '../../design/useDialogDismiss';
+import { PixelIcon } from '../../design/PixelIcons';
 import { civilDate } from '../../../shared/domain/habits';
 import { useEffect, useState } from 'react';
 import { AppDialog } from '../../design/AppDialog';
@@ -11,11 +12,12 @@ import { dateLabel, durationLabel, timeLabel } from './format';
 import { timezoneLabel } from '../../design/timezoneLabel';
 export function ProductionDayDialog({
   query,
-  close,
+  close: finishClose,
 }: {
   query: ProductionDayQuery;
   close: () => void;
 }) {
+  const { surface, dismiss: close } = useDialogDismiss(finishClose);
   const [page, setPage] = useState(query),
     [result, setResult] = useState<{ page: ProductionDayQuery; value: ProductionDay } | null>(null),
     [error, setError] = useState(false),
@@ -42,7 +44,9 @@ export function ProductionDayDialog({
     loading = result?.page !== page;
   return (
     <AppDialog
-      title={`Sessões de ${dateLabel(query.date)}`}
+      title={`sessões de ${dateLabel(query.date)}`}
+      icon="calendar"
+      surfaceRef={surface}
       className="production-day-dialog"
       onCancel={close}
     >
@@ -50,51 +54,54 @@ export function ProductionDayDialog({
         data-dialog-cancel
         className="day-dialog-close"
         onClick={close}
-        aria-label="Fechar detalhes do dia"
+        aria-label="fechar detalhes do dia"
       >
-        <X size={18} aria-hidden="true" />
+        <PixelIcon name="close" size={12} />
       </button>
       <div className="day-dialog-body" aria-busy={loading && !error}>
         <p className="habit-caption">
-          Datas dos registros preservadas. Sessões que atravessam a meia-noite podem contribuir para
+          datas dos registros preservadas. sessões que atravessam a meia-noite podem contribuir para
           mais de um dia.
         </p>
         {error ? (
           <p role="alert">
-            Não foi possível consultar este dia. Os registros foram preservados.{' '}
+            não foi possível consultar este dia. os registros foram preservados.{' '}
             <button
               onClick={() => {
                 setError(false);
                 setRetry((n) => n + 1);
               }}
             >
-              Tentar novamente
+              tentar novamente
             </button>
           </p>
         ) : !value || loading ? (
-          <p role="status">Consultando sessões…</p>
+          <p role="status">consultando sessões…</p>
         ) : (
           <>
             <dl className="day-totals">
               <div>
-                <dt>Foco concluído neste dia</dt>
+                <dt>foco concluído neste dia</dt>
                 <dd>{durationLabel(value.eligibleMs)}</dd>
               </div>
               <div>
-                <dt>Interrompido · sem crédito</dt>
+                <dt>interrompido · sem crédito</dt>
                 <dd>{durationLabel(value.interruptedMs)}</dd>
               </div>
             </dl>
             {!value.history.length ? (
-              <p>Nenhuma sessão neste dia.</p>
+              <p>nenhuma sessão neste dia.</p>
             ) : (
               <ul className="day-sessions">
                 {value.history.map((item) => (
                   <li key={item.id}>
                     <strong>
-                      {item.outcome === 'completed' ? 'Concluído' : 'Interrompido'} ·{' '}
-                      {item.habitName ?? 'Sem vínculo'}
+                      {item.outcome === 'completed' ? 'concluído' : 'interrompido'} ·{' '}
+                      {item.habitName ?? 'sem vínculo'}
                     </strong>
+                    {item.intention && (
+                      <span className="session-intention">“{item.intention}”</span>
+                    )}
                     <span>
                       {dateLabel(civilDate(item.startedUtcMs, item.timezone))}{' '}
                       {timeLabel(item.startedUtcMs, item.timezone)} →{' '}
@@ -112,9 +119,9 @@ export function ProductionDayDialog({
               </ul>
             )}
             {(page.cursor || value.nextCursor) && (
-              <nav className="session-pagination" aria-label="Paginação de sessões do dia">
+              <nav className="session-pagination" aria-label="paginação de sessões do dia">
                 <button disabled={!page.cursor || loading} onClick={() => setPage(query)}>
-                  Primeira página
+                  primeira página
                 </button>
                 <button
                   disabled={!value.nextCursor || loading}
@@ -122,7 +129,7 @@ export function ProductionDayDialog({
                     if (value.nextCursor) setPage({ ...query, cursor: value.nextCursor });
                   }}
                 >
-                  Próxima página
+                  próxima página
                 </button>
               </nav>
             )}

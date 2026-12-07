@@ -88,6 +88,7 @@ export const desktopSnapshotSchema = z
     alerts: z.array(alertSchema).max(5),
     unread: z.number().int().nonnegative(),
     trayAvailable: z.boolean(),
+    screenLockAvailable: z.boolean().optional(),
     error: z.string().nullable(),
   })
   .strict();

@@ -1,22 +1,36 @@
-import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useImperativeHandle,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 
+import { PixelIcon, type PixelIconName } from './PixelIcons';
 export function AppDialog({
   title,
+  icon,
   onCancel,
   children,
   restoreFocus,
   alert = false,
   className = '',
+  surfaceRef,
 }: {
   title: string;
+  icon?: PixelIconName;
   onCancel: () => void;
   children: ReactNode;
   restoreFocus?: RefObject<boolean>;
   alert?: boolean;
   className?: string;
+  surfaceRef?: RefObject<HTMLDialogElement | null>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     heading = useId();
+  useImperativeHandle(surfaceRef, () => dialog.current!, []);
   const returnToOpener = useEffectEvent((opener: HTMLElement | null) => {
     if (
       (restoreFocus?.current ?? true) &&
@@ -46,7 +60,14 @@ export function AppDialog({
         onCancel();
       }}
     >
-      <h2 id={heading}>{title}</h2>
+      <h2 id={heading}>
+        <PixelIcon
+          name={icon ?? (alert ? 'alert' : className.includes('settings-dialog') ? 'settings' : 'sigil')}
+          size={24}
+          className="dialog-heading-icon"
+        />
+        <span>{title}</span>
+      </h2>
       {children}
     </dialog>
   );

@@ -1,16 +1,9 @@
 import { themeSchema, type Theme } from '../../shared/contracts/appearance';
 export const themes = [
-  { id: 'original', name: 'Krono', description: 'Mineral oliva, mármore e luz difusa.' },
   {
-    id: 'terminal',
-    name: 'Terminal / ASCII',
-    description: 'Monoespaçado, fósforo verde e caracteres.',
-  },
-  { id: 'aero', name: 'Aero', description: 'Profundidade, luz e superfícies aquáticas.' },
-  {
-    id: 'classic',
-    name: 'Windows 95 escuro',
-    description: 'Geometria clássica, relevo e grafite.',
+    id: 'original',
+    name: 'Krono 16-bit',
+    description: 'Preto, branco, verde e vermelho em grade 16-bit monocromática.',
   },
 ] as const;
 export type { Theme };

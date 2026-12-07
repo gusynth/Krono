@@ -1,3 +1,4 @@
+import { observeTimerHistory } from '../../../shared/contracts/timer';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { refreshBatch } from '../../design/refreshBatch';
 import {
@@ -45,9 +46,7 @@ export function useHabits() {
     };
     window.addEventListener('focus', resume);
     document.addEventListener('visibilitychange', resume);
-    const off = window.krono?.timer?.subscribe((snapshot) => {
-      if (snapshot.state === 'awaiting-next') batch.schedule();
-    });
+    const off = window.krono?.timer?.subscribe(observeTimerHistory(() => batch.schedule()));
     return () => {
       mounted.current = false;
       batch.cancel();

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>desinstalar o krono</title>
+  <link rel="stylesheet" href="/setup.css">
+  <script defer src="/terminal.js"></script>
+  <script defer src="/uninstall.js"></script>
+</head>
+<body>
+  <div class="frame uninstall">
+    <header class="titlebar" id="drag-bar">
+      <div class="brand">
+        <canvas class="wordmark" width="43" height="9" role="img" aria-label="krono"></canvas>
+        <span class="terminal-tag">:: uninstall.exe</span>
+      </div>
+      <div class="window-actions">
+        <button class="window-button" id="minimize" aria-label="minimizar">−</button>
+        <button class="window-button" id="close" aria-label="fechar">×</button>
+      </div>
+    </header>
+    <main>
+      <aside class="emblem" aria-hidden="true">
+        <canvas class="sigil" width="16" height="16"></canvas>
+        <span class="mode-badge" data-tone="warn" id="uninstall-badge">desinstalação</span>
+        <span class="emblem-line"></span>
+        <span class="version">windows x64</span>
+      </aside>
+      <section class="content" aria-labelledby="heading">
+        <div class="intro">
+          <p class="eyebrow">manutenção local</p>
+          <h1 id="heading" tabindex="-1">desinstalar o krono</h1>
+          <p class="lead" id="description">remova o aplicativo e os atalhos. seus registros permanecem preservados neste computador por padrão.</p>
+        </div>
+        <section class="panel" id="options">
+          <div class="destination">
+            <p class="label">pasta de instalação</p>
+            <p class="path" id="destination">carregando…</p>
+          </div>
+          <label class="check-row danger-check">
+            <input type="checkbox" id="delete-data">
+            apagar também meus dados locais
+          </label>
+          <p class="notice" id="running" role="status" hidden>feche o krono pela bandeja do windows para continuar.</p>
+          <p class="notice error" id="error" role="alert" hidden></p>
+        </section>
+        <div class="panel progress" id="progress" hidden>
+          <div class="progress-head">
+            <span id="progress-label">removendo o krono…</span>
+            <span class="progress-pct" id="progress-pct">60%</span>
+          </div>
+          <div class="blocks-bar" id="blocks-bar" data-tone="danger" aria-hidden="true"></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="footer-left">
+        <p>desinstalação offline · local</p>
+      </div>
+      <div class="actions">
+        <button class="button" id="cancel">cancelar</button>
+        <button class="button danger" id="remove" disabled>desinstalar</button>
+        <button class="button primary" id="done" hidden>fechar</button>
+      </div>
+    </footer>
+    <dialog class="terminal-dialog danger-dialog" id="delete-dialog" aria-labelledby="delete-title">
+      <div class="terminal-dialog-body">
+        <h2 id="delete-title">:: confirmação</h2>
+        <p class="terminal-command"><span aria-hidden="true">&gt; </span><span id="delete-line"></span></p>
+        <p class="lead">seus registros de foco, hábitos e preferências locais serão apagados permanentemente.</p>
+      </div>
+      <form method="dialog" class="terminal-actions">
+        <button class="button" value="cancel" autofocus>cancelar</button>
+        <button class="button danger" value="delete" id="confirm-delete">apagar dados e desinstalar</button>
+      </form>
+    </dialog>
+  </div>
+</body>
+</html>

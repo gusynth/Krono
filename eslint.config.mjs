@@ -7,7 +7,6 @@ export default ts.config(
     ignores: [
       'node_modules/**',
       'dist/**',
-      'dist-electron/**',
       'artifacts/**',
       '.test-data/**',
       'test-results/**',

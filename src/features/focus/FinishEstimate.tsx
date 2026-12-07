@@ -17,9 +17,9 @@ export function FinishEstimate({
       aria-live="off"
     >
       {end !== null
-        ? `Termina ${day ? 'em ' + new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(end) + ' ' : ''}às ${new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(end)}`
+        ? `termina ${day ? 'em ' + new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(end) + ' ' : ''}às ${new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(end)}`
         : state === 'paused'
-          ? 'Previsão atualizada ao retomar'
+          ? 'previsão atualizada ao retomar'
           : null}
     </span>
   );

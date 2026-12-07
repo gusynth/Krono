@@ -1,6 +1,9 @@
+import { useDialogDismiss } from '../../design/useDialogDismiss';
 import { AppDialog } from '../../design/AppDialog';
-import { useEffect, useRef, useState } from 'react';
-import { Plus, Search, ArrowUp, ArrowDown } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { horologyMotion } from '../../design/motion';
+import { PixelIcon } from '../../design/PixelIcons';
 import { DateField } from '../../design/DateField';
 import { HabitGlyph, HabitIconPicker } from '../../design/HabitIconPicker';
 import type { HabitIconId } from '../../../shared/contracts/habit-icon';
@@ -10,25 +13,48 @@ import type { Frequency, HabitInput, HabitView } from '../../../shared/contracts
 import { useDesktop } from '../settings/useDesktop';
 import { orderedHabits, moveHabit } from '../../../shared/domain/habit-order';
 import type { HabitsModel } from './useHabits';
+import { habitDashboard, timeHabitProgress } from '../../../shared/domain/habit-dashboard';
 
 const dateLabel = (value: string) => value.split('-').reverse().join('/');
-const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const weekdays = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const states = {
-  completed: 'Concluído',
-  pending: 'Pendente hoje',
-  missed: 'Não concluído',
-  rest: 'Descanso',
-  future: 'Futuro',
-  'not-applicable': 'Não aplicável',
+  completed: 'concluído',
+  pending: 'pendente hoje',
+  missed: 'não concluído',
+  rest: 'descanso',
+  future: 'futuro',
+  'not-applicable': 'não aplicável',
 };
 const frequencyName = (frequency: Frequency) =>
   frequency.kind === 'daily'
-    ? 'Diário'
+    ? 'diário'
     : frequency.kind === 'weekdays'
-      ? 'Dias úteis'
+      ? 'dias úteis'
       : frequency.kind === 'alternate'
-        ? 'Dia sim, dia não'
+        ? 'dia sim, dia não'
         : frequency.days.map((day) => weekdays[day]).join(', ');
+
+function HabitRecovery({ model, onRecovered }: { model: HabitsModel; onRecovered: () => void }) {
+  if (!model.error) return null;
+  return (
+    <div className="focus-message habit-recovery" role="alert">
+      <p>{model.error}</p>
+      <button
+        type="button"
+        disabled={model.busy}
+        onClick={() => {
+          if (model.blocked)
+            void model.retry().then((ok) => {
+              if (ok) onRecovered();
+            });
+          else void model.refresh();
+        }}
+      >
+        tentar novamente
+      </button>
+    </div>
+  );
+}
 
 function HabitForm({
   habit,
@@ -60,7 +86,7 @@ function HabitForm({
   async function save(event: React.SubmitEvent) {
     event.preventDefault();
     if (frequency === 'specific' && !days.length) {
-      setValidation('Escolha pelo menos um dia.');
+      setValidation('escolha pelo menos um dia.');
       return;
     }
     const input: HabitInput = {
@@ -80,60 +106,62 @@ function HabitForm({
   return (
     <form
       className="habit-form"
-      aria-label={habit ? 'Editar hábito' : 'Criar hábito'}
+      aria-label={habit ? 'editar hábito' : 'criar hábito'}
       onSubmit={(event) => {
         void save(event);
       }}
     >
-      <h2>{habit ? 'Editar hábito' : 'Novo hábito'}</h2>
       <div className="habit-name-row">
-        <label>
-          Nome
-          <input
-            autoFocus
-            required
-            maxLength={80}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
         <HabitIconPicker
           value={icon ?? (kind === 'time' ? 'timer' : 'book')}
           onChange={setIcon}
           disabled={model.busy || model.blocked}
         />
+        <label className="habit-name-field">
+          <span className="habit-field-label">nome</span>
+          <input
+            autoFocus
+            required
+            maxLength={80}
+            placeholder="ex: ler 20 páginas, revisar anotações"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </label>
       </div>
-      <div className="form-field">
-        <span>Tipo</span>
-        <CompactSelect
-          label="Tipo"
-          value={kind}
-          disabled={!!habit || model.busy}
-          onChange={(value) => setKind(value as 'action' | 'time')}
-          options={[
-            { value: 'action', label: 'Ação — conclusão manual' },
-            { value: 'time', label: 'Tempo — Focos concluídos' },
-          ]}
-        />
-      </div>
-      <div className="form-field">
-        <span>Frequência</span>
-        <CompactSelect
-          label="Frequência"
-          value={frequency}
-          disabled={model.busy}
-          onChange={(value) => setFrequency(value as Frequency['kind'])}
-          options={[
-            { value: 'daily', label: 'Diário' },
-            { value: 'weekdays', label: 'Dias úteis' },
-            { value: 'specific', label: 'Dias específicos' },
-            { value: 'alternate', label: 'Dia sim, dia não' },
-          ]}
-        />
+      <div className="habit-form-grid">
+        <div className="form-field">
+          <span className="habit-field-label">tipo</span>
+          <CompactSelect
+            label="tipo"
+            value={kind}
+            disabled={!!habit || model.busy}
+            onChange={(value) => setKind(value as 'action' | 'time')}
+            options={[
+              { value: 'action', label: 'ação · conclusão manual' },
+              { value: 'time', label: 'tempo · focos concluídos' },
+            ]}
+          />
+        </div>
+        <div className="form-field">
+          <span className="habit-field-label">frequência</span>
+          <CompactSelect
+            label="frequência"
+            value={frequency}
+            disabled={model.busy}
+            onChange={(value) => setFrequency(value as Frequency['kind'])}
+            options={[
+              { value: 'daily', label: 'diário' },
+              { value: 'weekdays', label: 'dias úteis' },
+              { value: 'specific', label: 'dias específicos' },
+              { value: 'alternate', label: 'dia sim, dia não' },
+            ]}
+          />
+        </div>
       </div>
       {frequency === 'specific' && (
         <fieldset>
-          <legend>Dias previstos</legend>
+          <legend>dias previstos</legend>
           {weekdays.map((day, index) => (
             <label key={day}>
               <input
@@ -154,9 +182,9 @@ function HabitForm({
       )}
       {frequency === 'alternate' && (
         <div className="form-field">
-          <span>Data âncora (dia ativo)</span>
+          <span>data âncora (dia ativo)</span>
           <DateField
-            label="Data âncora (dia ativo)"
+            label="data âncora (dia ativo)"
             value={anchor}
             today={localToday}
             disabled={model.busy || model.blocked}
@@ -166,7 +194,7 @@ function HabitForm({
       )}
       {kind === 'time' && (
         <label>
-          Meta por ocorrência (minutos)
+          meta por ocorrência (minutos)
           <input
             type="number"
             required
@@ -179,24 +207,25 @@ function HabitForm({
       )}
       {habit && (
         <>
-          <p>Nome e ícone mudam agora. Frequência e meta valem a partir de amanhã.</p>
+          <p>nome e ícone mudam agora. frequência e meta valem a partir de amanhã.</p>
           <label className="habit-inline">
             <input
               type="checkbox"
               checked={applyToday}
               onChange={(event) => setApplyToday(event.target.checked)}
             />
-            Aplicar frequência e meta hoje; recalcular a ocorrência de hoje.
+            aplicar frequência e meta hoje; recalcular a ocorrência de hoje.
           </label>
         </>
       )}
       {validation && <p role="alert">{validation}</p>}
-      <div className="habit-actions">
-        <button type="submit" disabled={model.busy || model.blocked}>
-          Salvar hábito
-        </button>
+      <HabitRecovery model={model} onRecovered={close} />
+      <div className="habit-actions habit-dialog-actions">
         <button type="button" disabled={model.busy || model.blocked} onClick={close}>
-          Cancelar
+          cancelar
+        </button>
+        <button type="submit" data-primary="true" disabled={model.busy || model.blocked}>
+          salvar hábito
         </button>
       </div>
     </form>
@@ -216,6 +245,7 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
   const desktop = useDesktop();
   const [organizing, setOrganizing] = useState(false),
     [filter, setFilter] = useState('all'),
+    [kindFilter, setKindFilter] = useState('all'),
     [announcement, setAnnouncement] = useState('');
   const [search, setSearch] = useState(''),
     [limit, setLimit] = useState(20);
@@ -238,25 +268,42 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
       (opener.current?.isConnected ? opener.current : newButton.current)?.focus();
     }
   }, [editing, confirm]);
-  const close = () => {
+  const editorExit = useDialogDismiss(() => {
     returnFocus.current = true;
     setEditing(undefined);
-  };
+  });
+  const close = editorExit.dismiss;
+  const confirmationExit = useDialogDismiss(() => {
+    returnFocus.current = true;
+    setConfirm(null);
+  });
   const normalized = search
     .trim()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLocaleLowerCase('pt-BR');
-  const ordered = orderedHabits(model.value?.habits ?? [], desktop.value?.preferences.habitOrder);
-  const matching = ordered.filter(
-    (habit) =>
-      (filter === 'all' || (!habit.archived && habit.today.status === filter)) &&
-      (archived || !habit.archived) &&
-      habit.name
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLocaleLowerCase('pt-BR')
-        .includes(normalized),
+  const todaySummary = useMemo(
+    () => habitDashboard(model.value?.habits ?? []),
+    [model.value?.habits],
+  );
+  const ordered = useMemo(
+    () => orderedHabits(model.value?.habits ?? [], desktop.value?.preferences.habitOrder),
+    [model.value?.habits, desktop.value?.preferences.habitOrder],
+  );
+  const matching = useMemo(
+    () =>
+      ordered.filter(
+        (habit) =>
+          (filter === 'all' || (!habit.archived && habit.today.status === filter)) &&
+          (archived || !habit.archived) &&
+          (kindFilter === 'all' || habit.kind === kindFilter) &&
+          habit.name
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLocaleLowerCase('pt-BR')
+            .includes(normalized),
+      ),
+    [ordered, filter, archived, kindFilter, normalized],
   );
   const displayed = matching.slice(0, limit);
   async function move(id: string, direction: -1 | 1) {
@@ -270,7 +317,7 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
     if (!next) return;
     const saved = await desktop.update({ habitOrder: next });
     setAnnouncement(
-      saved ? 'Ordem dos hábitos salva.' : 'Não foi possível salvar a ordem. Tente novamente.',
+      saved ? 'ordem dos hábitos salva.' : 'não foi possível salvar a ordem. tente novamente.',
     );
     grid.current?.querySelector<HTMLElement>(`[data-habit-id="${id}"]`)?.focus();
   }
@@ -279,10 +326,10 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
     <div className="habit-route real-habits">
       <div className="example-heading habits-heading">
         <div className="habits-title-block">
-          <h2>Seus hábitos</h2>
+          <h2>seus hábitos</h2>
           {model.value && (
             <p className="habit-caption">
-              {dateLabel(model.value.today)} · Datas no fuso de cada hábito · Consistência dos
+              {dateLabel(model.value.today)} · datas no fuso de cada hábito · consistência dos
               últimos 28 dias
             </p>
           )}
@@ -296,37 +343,28 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
           }}
           disabled={!model.value || model.busy || model.blocked}
         >
-          <Plus size={16} aria-hidden="true" />
-          Novo hábito
+          <PixelIcon name="plus" size={12} />
+          novo hábito
         </button>
       </div>
-      {model.error && (
-        <div className="focus-message" role="alert">
-          {model.error}{' '}
-          <button
-            disabled={model.busy}
-            onClick={() => {
-              if (model.blocked)
-                void model.retry().then((ok) => {
-                  if (ok) {
-                    close();
-                    setConfirm(null);
-                  }
-                });
-              else void model.refresh();
-            }}
-          >
-            Tentar novamente
-          </button>
-        </div>
+      {editing === undefined && !confirm && (
+        <HabitRecovery
+          model={model}
+          onRecovered={() => {
+            close();
+            setConfirm(null);
+          }}
+        />
       )}
       {!model.value ? (
-        <p>Carregando hábitos…</p>
+        <p>carregando hábitos…</p>
       ) : (
         <>
           {editing !== undefined && (
             <AppDialog
-              title={editing ? 'Editar hábito' : 'Novo hábito'}
+              title={editing ? 'editar hábito' : 'novo hábito'}
+              icon="habit-new"
+              surfaceRef={editorExit.surface}
               className="habit-editor-dialog"
               onCancel={close}
             >
@@ -339,49 +377,73 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
               />
             </AppDialog>
           )}
-          <div className="habits-toolbar">
-            <CompactSelect
-              label="Exibir hábitos"
-              value={filter}
-              onChange={(value) => {
-                setFilter(value);
-                setLimit(20);
-              }}
-              options={[
-                { value: 'all', label: 'Todos os estados' },
-                { value: 'pending', label: 'Pendentes hoje' },
-                { value: 'completed', label: 'Concluídos hoje' },
-              ]}
-            />
-            <button
-              aria-pressed={organizing}
-              disabled={!desktop.value || desktop.busy}
-              onClick={() => setOrganizing((value) => !value)}
+          <section className="habits-today" aria-label="Resumo dos hábitos de hoje">
+            <div className="habits-today-copy">
+              <span className="eyebrow">sua rotina hoje</span>
+              <h3>
+                {todaySummary.expected
+                  ? `${todaySummary.completed} de ${todaySummary.expected} concluídos`
+                  : 'hoje sem hábitos previstos'}
+              </h3>
+              <p>
+                {todaySummary.expected
+                  ? todaySummary.pending
+                    ? 'um hábito de cada vez, no seu ritmo.'
+                    : 'tudo o que estava previsto para hoje foi concluído.'
+                  : 'os dias de descanso também fazem parte da rotina.'}
+              </p>
+              <div
+                className="habits-today-track"
+                role="progressbar"
+                aria-label="Hábitos concluídos hoje"
+                aria-valuemin={0}
+                aria-valuemax={Math.max(1, todaySummary.expected)}
+                aria-valuenow={todaySummary.completed}
+              >
+                <i
+                  style={{
+                    width: `${todaySummary.expected ? (todaySummary.completed / todaySummary.expected) * 100 : 0}%`,
+                  }}
+                />
+              </div>
+            </div>
+            <div
+              className="habits-today-filters"
+              role="group"
+              aria-label="Atalhos da rotina de hoje"
             >
-              {organizing ? 'Concluir organização' : 'Organizar'}
-            </button>
-            <label className="habit-inline">
-              <input
-                type="checkbox"
-                checked={compact}
-                onChange={(event) => {
-                  setCompact(event.target.checked);
-                  try {
-                    localStorage.setItem('krono.habits.compact', String(event.target.checked));
-                  } catch {
-                    /* Aparência opcional. */
-                  }
-                }}
-              />
-              Lista compacta
-            </label>
-            {model.value.habits.length > 6 && (
+              {[
+                ['pending', 'pendentes', todaySummary.pending],
+                ['completed', 'concluídos', todaySummary.completed],
+                ['rest', 'em descanso', todaySummary.resting],
+              ].map(([value, label, count]) => (
+                <button
+                  key={value}
+                  aria-pressed={filter === value}
+                  onClick={() => {
+                    setFilter(filter === value ? 'all' : String(value));
+                    setLimit(20);
+                  }}
+                >
+                  <strong>{count}</strong>
+                  <span>{label}</span>
+                </button>
+              ))}
+              {todaySummary.remainingMs > 0 && (
+                <p>
+                  {Math.ceil(todaySummary.remainingMs / 60000)} min para as metas de tempo pendentes
+                </p>
+              )}
+            </div>
+          </section>
+          <div className="habits-toolbar">
+            <div className="habit-filter-controls">
               <label className="habit-search">
-                <Search size={16} aria-hidden="true" />
+                <PixelIcon name="search" size={12} />
                 <input
                   type="search"
-                  aria-label="Buscar hábitos"
-                  placeholder="Buscar hábitos"
+                  aria-label="buscar hábitos"
+                  placeholder="buscar hábitos"
                   value={search}
                   onChange={(event) => {
                     setSearch(event.target.value);
@@ -389,65 +451,161 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                   }}
                 />
               </label>
-            )}
-            <label className="habit-inline">
-              <input
-                type="checkbox"
-                checked={archived}
-                onChange={(event) => {
-                  setArchived(event.target.checked);
+              <CompactSelect
+                label="exibir hábitos"
+                value={filter}
+                onChange={(value) => {
+                  setFilter(value);
                   setLimit(20);
                 }}
+                options={[
+                  { value: 'all', label: 'todos os estados' },
+                  { value: 'pending', label: 'pendentes hoje' },
+                  { value: 'completed', label: 'concluídos hoje' },
+                  { value: 'rest', label: 'em descanso' },
+                ]}
               />
-              Mostrar arquivados
-            </label>
+              <CompactSelect
+                label="tipo de hábito"
+                value={kindFilter}
+                onChange={(value) => {
+                  setKindFilter(value);
+                  setLimit(20);
+                }}
+                options={[
+                  { value: 'all', label: 'ação e tempo' },
+                  { value: 'action', label: 'hábitos de ação' },
+                  { value: 'time', label: 'hábitos de tempo' },
+                ]}
+              />
+            </div>
+            <div className="habit-view-options">
+              <label className="habit-switch-chip" data-checked={compact}>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={compact}
+                  onChange={(event) => {
+                    setCompact(event.target.checked);
+                    try {
+                      localStorage.setItem('krono.habits.compact', String(event.target.checked));
+                    } catch {
+                      /* Aparência opcional. */
+                    }
+                  }}
+                />
+                <span>lista compacta</span>
+              </label>
+
+              <label className="habit-switch-chip" data-checked={archived}>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={archived}
+                  onChange={(event) => {
+                    setArchived(event.target.checked);
+                    setLimit(20);
+                  }}
+                />
+                <span>mostrar arquivados</span>
+              </label>
+
+              <button
+                type="button"
+                className="habit-organize-btn"
+                aria-pressed={organizing}
+                disabled={!desktop.value || desktop.busy}
+                onClick={() => setOrganizing((value) => !value)}
+              >
+                {organizing ? (
+                  <PixelIcon name="check" size={12} />
+                ) : (
+                  <PixelIcon name="arrow-up-down" size={12} />
+                )}
+                <span>{organizing ? 'concluir organização' : 'organizar'}</span>
+              </button>
+            </div>
           </div>
+          {(normalized || filter !== 'all' || kindFilter !== 'all') && (
+            <div className="habit-filter-result">
+              <span role="status">
+                {matching.length}{' '}
+                {matching.length === 1 ? 'hábito encontrado' : 'hábitos encontrados'}
+              </span>
+              <button
+                onClick={() => {
+                  setSearch('');
+                  setFilter('all');
+                  setKindFilter('all');
+                  setLimit(20);
+                }}
+              >
+                <PixelIcon name="close" size={12} />
+                limpar filtros
+              </button>
+            </div>
+          )}
           {desktop.error && !model.error && <p role="alert">{desktop.error}</p>}
           <p className="habit-order-status" role="status">
             {announcement}
           </p>
           {organizing && (
             <p className="habit-caption">
-              Use as setas para mover os hábitos visíveis. A ordem fica salva também ao sair da
+              use as setas para mover os hábitos visíveis. a ordem fica salva também ao sair da
               organização.
             </p>
           )}
           {!matching.length && editing === undefined && (
             <div className="clean-empty">
               <h2>
-                {normalized || filter !== 'all'
-                  ? 'Nenhum hábito encontrado'
-                  : 'Nenhum hábito cadastrado'}
+                {normalized || filter !== 'all' || kindFilter !== 'all'
+                  ? 'nenhum hábito encontrado'
+                  : 'nenhum hábito cadastrado'}
               </h2>
               <p>
-                {normalized || filter !== 'all'
-                  ? 'Tente outro nome ou altere o filtro.'
-                  : 'Crie um hábito de ação ou de tempo.'}
+                {normalized || filter !== 'all' || kindFilter !== 'all'
+                  ? 'tente outro nome ou altere o filtro.'
+                  : 'crie um hábito de ação ou de tempo.'}
               </p>
             </div>
           )}
           {matching.length > 0 && (
-            <details className="habit-legend">
-              <summary>Últimos 28 dias · Ver legenda</summary>
-              <div className="habit-map-legend" aria-label="Legenda dos últimos 28 dias">
-                <span>Últimos 28 dias</span>
-                {(
-                  ['completed', 'missed', 'pending', 'rest', 'future', 'not-applicable'] as const
-                ).map((status) => (
-                  <span key={status}>
-                    <i data-status={status} aria-hidden="true" />
-                    {states[status]}
-                  </span>
-                ))}
-              </div>
-              <p className="habit-caption">
-                A sequência conta ocorrências previstas concluídas. Dias de descanso não são faltas.
-              </p>
-            </details>
+            <div className="habit-legend">
+              <HistoryDisclosure title="últimos 28 dias · ver legenda" icon="info">
+                {() => (
+                  <>
+                    <div className="habit-map-legend" aria-label="legenda dos últimos 28 dias">
+                      <span>últimos 28 dias</span>
+                      {(
+                        [
+                          'completed',
+                          'missed',
+                          'pending',
+                          'rest',
+                          'future',
+                          'not-applicable',
+                        ] as const
+                      ).map((status) => (
+                        <span key={status}>
+                          <i data-status={status} aria-hidden="true" />
+                          {states[status]}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="habit-caption">
+                      a sequência conta ocorrências previstas concluídas. dias de descanso não são
+                      faltas.
+                    </p>
+                  </>
+                )}
+              </HistoryDisclosure>
+            </div>
           )}
           <div className="habit-grid" data-compact={compact} ref={grid}>
             {displayed.map((habit, index) => (
-              <article
+              <motion.article
+                layout={displayed.length <= 24 ? 'position' : false}
+                transition={{ layout: horologyMotion.flipSpring }}
                 className="habit-record"
                 tabIndex={-1}
                 key={habit.id}
@@ -463,13 +621,13 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                     <h2>{habit.name}</h2>
                   </span>
                   <span className="habit-status">
-                    {habit.archived ? 'Arquivado' : states[habit.today.status]}
+                    {habit.archived ? 'arquivado' : states[habit.today.status]}
                   </span>
                 </div>
                 {organizing && (
-                  <div className="habit-order-controls" aria-label={`Ordem de ${habit.name}`}>
+                  <div className="habit-order-controls" aria-label={`ordem de ${habit.name}`}>
                     <span>
-                      Posição {index + 1} de {displayed.length} visíveis
+                      posição {index + 1} de {displayed.length} visíveis
                     </span>
                     <button
                       aria-label={`Mover ${habit.name} para cima`}
@@ -478,7 +636,7 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                         void move(habit.id, -1);
                       }}
                     >
-                      <ArrowUp size={16} aria-hidden="true" />
+                      <PixelIcon name="arrow-up" size={12} />
                     </button>
                     <button
                       aria-label={`Mover ${habit.name} para baixo`}
@@ -492,7 +650,7 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                         void move(habit.id, 1);
                       }}
                     >
-                      <ArrowDown size={16} aria-hidden="true" />
+                      <PixelIcon name="arrow-down" size={12} />
                     </button>
                   </div>
                 )}
@@ -500,12 +658,33 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                   {frequencyName(habit.frequency)} ·{' '}
                   {habit.kind === 'time'
                     ? `${Math.floor(habit.today.durationMs / 60_000)} / ${habit.targetMinutes} min`
-                    : 'Ação'}
+                    : 'ação'}
                 </p>
-                {habit.pendingChange && <p>Mudança de frequência/meta agendada para amanhã.</p>}
+                {habit.kind === 'time' &&
+                  !habit.archived &&
+                  ['pending', 'completed'].includes(habit.today.status) && (
+                    <div className="habit-time-progress">
+                      <div
+                        role="progressbar"
+                        aria-label={`meta de tempo de ${habit.name}`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(timeHabitProgress(habit).fraction * 100)}
+                      >
+                        <i style={{ width: `${timeHabitProgress(habit).fraction * 100}%` }} />
+                      </div>
+                      <span>
+                        {timeHabitProgress(habit).remainingMs
+                          ? `faltam ${Math.ceil(timeHabitProgress(habit).remainingMs / 60000)} min de foco concluído`
+                          : 'meta de hoje atingida'}
+                      </span>
+                    </div>
+                  )}
+                {habit.pendingChange && <p>mudança de frequência/meta agendada para amanhã.</p>}
                 <div className="habit-actions">
                   {!habit.archived && habit.kind === 'time' && (
                     <button
+                      data-ui="prepare"
                       disabled={model.busy || model.blocked}
                       onClick={() => {
                         void model.send('select', habit.id).then((ok) => {
@@ -513,7 +692,7 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                         });
                       }}
                     >
-                      Preparar foco
+                      <PixelIcon name="focus" size={12} /> preparar foco
                     </button>
                   )}
                   {!habit.archived &&
@@ -529,13 +708,14 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                           );
                         }}
                       >
+                        <PixelIcon name="check" size={12} />
                         {habit.today.status === 'completed'
-                          ? 'Desfazer conclusão'
-                          : 'Concluir hoje'}
+                          ? 'desfazer conclusão'
+                          : 'concluir hoje'}
                       </button>
                     )}
                   <details className="habit-secondary-actions" open={!compact}>
-                    <summary hidden={!compact}>Ações</summary>
+                    <summary className="detail-trigger" hidden={!compact}>ações</summary>
                     <div className="history-content">
                       {!habit.archived && (
                         <button
@@ -545,7 +725,7 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                             setEditing(habit);
                           }}
                         >
-                          Editar
+                          editar
                         </button>
                       )}
                       <button
@@ -557,7 +737,7 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                           setConfirm(habit);
                         }}
                       >
-                        {habit.archived ? 'Reativar' : 'Arquivar'}
+                        {habit.archived ? 'reativar' : 'arquivar'}
                       </button>
                       <button
                         className="habit-delete"
@@ -569,20 +749,20 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                           setConfirm(habit);
                         }}
                       >
-                        Excluir
+                        excluir
                       </button>
                     </div>
                   </details>
                 </div>
                 <details className="habit-extra" open={!compact}>
-                  <summary hidden={!compact}>Detalhes e histórico</summary>
+                  <summary className="detail-trigger" hidden={!compact}>detalhes e histórico</summary>
                   <div className="history-content">
                     <p className="habit-consistency">
-                      <span>Sequência: {habit.streak}</span>
+                      <span>sequência: {habit.streak}</span>
                       <span>
                         {habit.expected
                           ? `${habit.completed} de ${habit.expected} concluídas nos últimos 28 dias (${Math.round((habit.completed / habit.expected) * 100)}%)`
-                          : 'Nenhuma ocorrência prevista no período'}
+                          : 'nenhuma ocorrência prevista no período'}
                       </span>
                     </p>
                     <div className="habit-heatmap" aria-hidden="true">
@@ -590,15 +770,15 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                         <i
                           key={day.date}
                           data-status={day.status}
-                          title={`${dateLabel(day.date)} — ${states[day.status]}`}
+                          title={`${dateLabel(day.date)} · ${states[day.status]}`}
                         />
                       ))}
                     </div>
-                    <HistoryDisclosure title={`Histórico de ${habit.name}`}>
+                    <HistoryDisclosure title={`histórico de ${habit.name}`}>
                       {() => (
                         <>
                           <p className="habit-caption">
-                            Fuso horário: {timezoneLabel(habit.timezone)}. As datas seguem o
+                            fuso horário: {timezoneLabel(habit.timezone)}. as datas seguem o
                             calendário deste hábito.
                           </p>
                           <ol className="habit-history">
@@ -619,50 +799,51 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                     </HistoryDisclosure>
                   </div>
                 </details>
-              </article>
+              </motion.article>
             ))}
           </div>
           {matching.length > 20 && (
             <div className="habits-pagination">
               <span role="status">
-                Mostrando {displayed.length} de {matching.length} hábitos
+                mostrando {displayed.length} de {matching.length} hábitos
               </span>
               {displayed.length < matching.length && (
                 <button onClick={() => setLimit((current) => current + 20)}>
-                  Mostrar mais hábitos
+                  mostrar mais hábitos
                 </button>
               )}
             </div>
           )}
           {confirm && (
             <AppDialog
-              alert
+              surfaceRef={confirmationExit.surface}
+              alert={deleting}
+              icon={deleting ? 'alert' : 'archive'}
               title={
                 deleting
-                  ? 'Excluir hábito permanentemente'
+                  ? 'excluir hábito permanentemente'
                   : confirm.archived
-                    ? 'Reativar hábito'
-                    : 'Arquivar hábito'
+                    ? 'reativar hábito'
+                    : 'arquivar hábito'
               }
               onCancel={() => {
                 if (!model.busy) {
-                  returnFocus.current = true;
-                  setConfirm(null);
+                  confirmationExit.dismiss();
                 }
               }}
             >
               <p>
                 {deleting
-                  ? `Excluir “${confirm.name}”? O hábito e suas marcações serão removidos. As sessões e o tempo de foco serão preservados, sem vínculo com este hábito. Esta ação não pode ser desfeita.`
+                  ? `excluir “${confirm.name}”? o hábito e suas marcações serão removidos. as sessões e o tempo de foco serão preservados, sem vínculo com este hábito. esta ação não pode ser desfeita.`
                   : confirm.archived
-                    ? 'Reativar a partir de hoje? O período arquivado permanece preservado.'
-                    : 'Arquivar a partir de hoje? O histórico anterior e as sessões serão preservados.'}
+                    ? 'reativar a partir de hoje? o período arquivado permanece preservado.'
+                    : 'arquivar a partir de hoje? o histórico anterior e as sessões serão preservados.'}
               </p>
               {deleting && (
                 <>
                   <p>
-                    Se houver uma sessão vinculada, encerre-a no Foco. Se ela já terminou, selecione
-                    Foco ou uma pausa antes de excluir.
+                    se houver uma sessão vinculada, encerre-a no foco. se ela já terminou, selecione
+                    foco ou uma pausa antes de excluir.
                   </p>
                   <label className="habit-inline">
                     <input
@@ -671,25 +852,30 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                       disabled={model.busy}
                       onChange={(event) => setConfirmedDelete(event.target.checked)}
                     />
-                    Entendo que a exclusão é permanente
+                    entendo que a exclusão é permanente
                   </label>
                 </>
               )}
-              {model.error && <p role="alert">{model.error}</p>}
+              <HabitRecovery
+                model={model}
+                onRecovered={() => {
+                  confirmationExit.dismiss();
+                }}
+              />
               <div className="dialog-actions">
                 <button
                   data-dialog-cancel
                   autoFocus
                   disabled={model.busy}
                   onClick={() => {
-                    returnFocus.current = true;
-                    setConfirm(null);
+                    confirmationExit.dismiss();
                   }}
                 >
-                  Cancelar
+                  cancelar
                 </button>
                 <button
-                  data-primary="true"
+                  data-primary={!deleting ? 'true' : undefined}
+                  data-danger={deleting ? 'true' : undefined}
                   disabled={model.busy || model.blocked || (deleting && !confirmedDelete)}
                   onClick={() => {
                     void model
@@ -700,13 +886,12 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
                       )
                       .then((ok) => {
                         if (ok) {
-                          returnFocus.current = true;
-                          setConfirm(null);
+                          confirmationExit.dismiss();
                         }
                       });
                   }}
                 >
-                  {deleting ? 'Excluir permanentemente' : 'Confirmar'}
+                  {deleting ? 'excluir permanentemente' : 'confirmar'}
                 </button>
               </div>
             </AppDialog>
@@ -717,39 +902,5 @@ export function Habits({ model, onFocus }: { model: HabitsModel; onFocus: () => 
   );
 }
 
-export function HabitContext({ model }: { model: HabitsModel }) {
-  const [nextFocus, setNextFocus] = useState(false);
-  if (!model.live) return <strong>Nenhum vínculo</strong>;
-  return (
-    <span className="habit-context">
-      <CompactSelect
-        label="Hábito para o próximo Foco"
-        disabled={!model.value}
-        busy={model.busy || model.blocked}
-        value={model.value?.selectedId ?? ''}
-        onChange={(value) => {
-          void model.send('select', value || null).then(async (ok) => {
-            if (ok) {
-              try {
-                const timer = await window.krono?.timer?.read();
-                setNextFocus(
-                  !!timer?.sessionId && ['running', 'paused', 'recovering'].includes(timer.state),
-                );
-              } catch {
-                setNextFocus(true);
-              }
-            }
-          });
-        }}
-        options={[
-          { value: '', label: 'Sem vínculo' },
-          ...(model.value?.habits
-            .filter((habit) => habit.kind === 'time' && !habit.archived)
-            .map((habit) => ({ value: habit.id, label: habit.name })) ?? []),
-        ]}
-      />
-      {nextFocus && <small role="status">Vale para o próximo foco</small>}
-    </span>
-  );
-}
+export { HabitContext } from './HabitContext';
 import { timezoneLabel } from '../../design/timezoneLabel';

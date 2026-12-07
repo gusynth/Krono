@@ -1,5 +1,5 @@
 import { useDesktop } from '../settings/useDesktop';
-import { AlertCircle, Bell, ChevronDown } from 'lucide-react';
+import { PixelIcon } from '../../design/PixelIcons';
 import type { Delivery } from '../../../shared/contracts/desktop';
 const labels: Record<Delivery, string> = {
   claimed: 'entrega não confirmada',
@@ -32,11 +32,11 @@ export function DesktopFeedback() {
       {(desktop.error || value.error) && <p>{desktop.error ?? value.error}</p>}
       {!!value.alerts.length && (
         <details className="session-notices" data-attention={attention}>
-          <summary>
+          <summary className="detail-trigger">
             {attention ? (
-              <AlertCircle size={17} aria-hidden="true" />
+              <PixelIcon name="alert" size={12} />
             ) : (
-              <Bell size={17} aria-hidden="true" />
+              <PixelIcon name="bell" size={12} />
             )}
             <span>
               <strong>
@@ -48,7 +48,6 @@ export function DesktopFeedback() {
                   : 'Sessão salva · Consultar entrega de som e notificação'}
               </small>
             </span>
-            <ChevronDown size={16} aria-hidden="true" />
           </summary>
           <div className="history-content">
             {value.alerts.map((alert) => (

@@ -1,9 +1,11 @@
+import { useDialogDismiss } from '../../design/useDialogDismiss';
 import { useState } from 'react';
 import { AppDialog } from '../../design/AppDialog';
 import type { useFocusTimer } from './useFocusTimer';
 
 export function FocusCycleActions({ timer }: { timer: ReturnType<typeof useFocusTimer> }) {
   const [confirm, setConfirm] = useState(false);
+  const exit = useDialogDismiss(() => setConfirm(false));
   if (!timer.live) return null;
   const { state, phase, canEndCycle, singleFocus } = timer.value;
   const interrupted = ['running', 'paused', 'recovering'].includes(state);
@@ -21,7 +23,7 @@ export function FocusCycleActions({ timer }: { timer: ReturnType<typeof useFocus
           }}
         >
           <i aria-hidden="true" />
-          <span>Somente este foco</span>
+          <span>somente este foco</span>
         </button>
       )}
       {canEndCycle && state !== 'storage-error' && (
@@ -34,30 +36,30 @@ export function FocusCycleActions({ timer }: { timer: ReturnType<typeof useFocus
             else void timer.send('end-cycle');
           }}
         >
-          Encerrar ciclo
+          encerrar ciclo
         </button>
       )}
       {confirm && (
-        <AppDialog alert title="Encerrar ciclo" onCancel={() => setConfirm(false)}>
+        <AppDialog surfaceRef={exit.surface} alert title="encerrar ciclo" onCancel={exit.dismiss}>
           <p>
-            Encerrar a sessão e este ciclo? O tempo desta sessão será preservado como parcial, sem
-            contar como foco concluído. Os focos já concluídos permanecem registrados. O próximo
+            encerrar a sessão e este ciclo? o tempo desta sessão será preservado como parcial, sem
+            contar como foco concluído. os focos já concluídos permanecem registrados. o próximo
             começa em 1 de {timer.value.longEvery}.
           </p>
           <div className="dialog-actions">
-            <button autoFocus onClick={() => setConfirm(false)}>
-              Continuar sessão
+            <button autoFocus onClick={exit.dismiss}>
+              continuar sessão
             </button>
             <button
-              data-primary
+              data-danger="true"
               disabled={timer.busy}
               onClick={() => {
                 void timer.send('end-cycle').then((ok) => {
-                  if (ok) setConfirm(false);
+                  if (ok) exit.dismiss();
                 });
               }}
             >
-              Encerrar ciclo
+              encerrar ciclo
             </button>
           </div>
         </AppDialog>

@@ -78,6 +78,31 @@ const metricsSchema = z
     averagePerActiveDayMs: z.number().nonnegative().nullable(),
   })
   .strict();
+export const kairosPeriodIdSchema = z.enum(['dawn', 'morning', 'afternoon', 'evening']);
+export const kairosPeriodSchema = z
+  .object({
+    id: kairosPeriodIdSchema,
+    label: z.string(),
+    rangeLabel: z.string(),
+    eligibleMs: integer,
+    completedSessions: integer,
+    interruptedSessions: integer,
+  })
+  .strict();
+export const kairosSchema = z
+  .object({
+    hourlyEligibleMs: z.array(integer).length(24),
+    periods: z.array(kairosPeriodSchema).length(4),
+    peakPeriod: kairosPeriodIdSchema.nullable(),
+    completionPercent: z.number().min(0).max(100).nullable(),
+  })
+  .strict();
+export const focusStreaksSchema = z
+  .object({
+    currentDays: integer,
+    bestDays: integer,
+  })
+  .strict();
 export const productionSnapshotSchema = z
   .object({
     version: z.literal(1),
@@ -90,6 +115,8 @@ export const productionSnapshotSchema = z
     ceiling: integer,
     refreshAfterMs: z.number().positive(),
     metrics: metricsSchema,
+    streaks: focusStreaksSchema.optional(),
+    kairos: kairosSchema.optional(),
     previous: z
       .object({
         days: integer,
@@ -116,6 +143,7 @@ export const productionSnapshotSchema = z
             activeMs: integer,
             eligibleMs: integer,
             habitName: z.string().nullable(),
+            intention: z.string().nullable().optional(),
           })
           .strict(),
       )
@@ -123,6 +151,10 @@ export const productionSnapshotSchema = z
     nextCursor: productionCursorSchema.nullable(),
   })
   .strict();
+export type KairosPeriodId = z.infer<typeof kairosPeriodIdSchema>;
+export type KairosPeriod = z.infer<typeof kairosPeriodSchema>;
+export type KairosSnapshot = z.infer<typeof kairosSchema>;
+export type FocusStreaks = z.infer<typeof focusStreaksSchema>;
 export type ProductionQuery = z.infer<typeof productionQuerySchema>;
 export type ProductionSnapshot = z.infer<typeof productionSnapshotSchema>;
 export type GoalCommand = z.infer<typeof goalCommandSchema>;

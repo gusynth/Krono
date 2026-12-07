@@ -1,9 +1,13 @@
+import { AnimatePresence, motion } from 'motion/react';
+import { useDialogDismiss } from '../../design/useDialogDismiss';
 import { FinishEstimate } from './FinishEstimate';
 import { useEffect, useRef, useState } from 'react';
 import { useContentMotion } from '../../design/useContentMotion';
-import { Play, Pause, RotateCcw, Minimize2 } from 'lucide-react';
+import { PixelIcon } from '../../design/PixelIcons';
 import { FocusCycleActions } from './FocusCycleActions';
 import { PomodoroSettings } from './PomodoroSettings';
+import { ChronosAstrolabe } from './ChronosAstrolabe';
+import { SlotDigits } from './SlotDigits';
 import {
   defaultTimerConfiguration,
   type TimerConfiguration,
@@ -13,22 +17,20 @@ import { useFocusTimer } from './useFocusTimer';
 import { PhaseSelect } from './PhaseSelect';
 import { AppDialog } from '../../design/AppDialog';
 
-const names = {
-  focus: 'Foco',
-  'short-break': 'Pausa curta',
-  'long-break': 'Pausa longa',
-  free: 'Livre',
-};
+import { timerPresentation } from './timerPresentation';
+
 export function FocusTimer({
   active,
   reduce = false,
   onRest,
   onAvailabilityError,
   onMini,
+  onReview,
 }: {
   active: boolean;
   reduce?: boolean;
   onMini?: () => void;
+  onReview?: () => void;
   onRest: (rest: boolean) => void;
   onAvailabilityError: (error: boolean) => void;
 }) {
@@ -42,19 +44,23 @@ export function FocusTimer({
   const preview = configuredPreset(configuration);
   const [demoRest, setDemoRest] = useState(false);
   const [demoState, setDemoState] = useState<'idle' | 'running' | 'paused'>('idle');
+  const [intentionDraft, setIntentionDraft] = useState('');
   const primaryRef = useRef<HTMLButtonElement>(null);
   const [confirm, setConfirm] = useState(false);
+  const exit = useDialogDismiss(() => setConfirm(false));
   const state = timer.live ? timer.value.state : demoState;
-  const phase = timer.live ? timer.value.phase : demoRest ? 'short-break' : 'focus';
-  const rest = phase === 'short-break' || phase === 'long-break';
+  const demoPhase = demoRest ? 'short-break' : 'focus';
+  const demoDuration = demoRest ? preview.shortBreakMs : preview.focusMs;
+  const presentation = timer.live
+    ? timerPresentation(timer.value, timer.remaining, timer.elapsed)
+    : timerPresentation(
+        { ...timer.value, state, phase: demoPhase, durationMs: demoDuration },
+        demoDuration,
+        0,
+      );
+  const { phase, phaseLabel, rest, completedFocus, actionLabel, status } = presentation;
   useEffect(() => onRest(rest), [onRest, rest]);
-  const seconds = Math.ceil(
-    (timer.live
-      ? (timer.remaining ?? timer.elapsed)
-      : demoRest
-        ? preview.shortBreakMs
-        : preview.focusMs) / 1000,
-  );
+  const seconds = Math.ceil(presentation.currentMs / 1000);
   const minutesText = String(Math.floor(seconds / 60)).padStart(2, '0');
   const secondsText = String(seconds % 60).padStart(2, '0');
   const awaiting = state === 'awaiting-next';
@@ -64,33 +70,11 @@ export function FocusTimer({
     () => onAvailabilityError(blocked || timer.unavailable),
     [onAvailabilityError, blocked, timer.unavailable],
   );
-  const action = blocked
-    ? 'Tentar salvar novamente'
-    : recovering
-      ? 'Recuperar sessão'
-      : state === 'running'
-        ? 'Pausar'
-        : state === 'paused'
-          ? 'Retomar'
-          : `Iniciar ${(awaiting ? names[timer.value.nextPhase] : names[phase]).toLowerCase()}`;
-  const label =
-    state === 'running'
-      ? rest
-        ? 'Em pausa'
-        : 'Em foco'
-      : state === 'paused'
-        ? 'Pausado'
-        : awaiting
-          ? `${names[phase]} ${rest ? 'concluída' : 'concluído'} · próxima etapa manual`
-          : recovering
-            ? 'Aguardando recuperação'
-            : blocked
-              ? 'Contagem suspensa · falha ao salvar'
-              : timer.value.focusCompleted
-                ? 'Foco concluído · ciclo encerrado'
-                : 'Pronto para iniciar';
-  const phaseMotion = useContentMotion<HTMLDivElement>(`${phase}:${awaiting}`, reduce);
-  const actionMotion = useContentMotion(action, reduce);
+  const showIntentionInput = (state === 'idle' || awaiting) && !rest;
+  const savedIntention = !showIntentionInput && !rest ? timer.value.intention : null;
+  const motionKey = `${phase}:${state}`;
+  const phaseMotion = useContentMotion<HTMLDivElement>(motionKey, reduce);
+  const actionMotion = useContentMotion(motionKey, reduce);
   const cycle = timer.live ? timer.value.focusNumber : 1;
   const cycleLength = timer.live ? timer.value.longEvery : configuration.longEvery;
   async function primary() {
@@ -98,26 +82,29 @@ export function FocusTimer({
       setDemoState(state === 'running' ? 'paused' : 'running');
       return;
     }
-    await timer.send(
-      blocked
-        ? 'retry'
-        : recovering
-          ? 'recover'
-          : state === 'running'
-            ? 'pause'
-            : state === 'paused'
-              ? 'resume'
-              : 'start',
+    const nextAction = presentation.action;
+    if (!timer.ready || timer.busy) return;
+    const trimmed = intentionDraft.trim();
+    const ok = await timer.send(
+      nextAction,
+      undefined,
+      undefined,
+      undefined,
+      nextAction === 'start' && !rest && trimmed ? trimmed : undefined,
     );
+    if (ok && nextAction === 'start') {
+      setIntentionDraft('');
+    }
   }
-  function select(rest: boolean) {
+  function select(nextRest: boolean) {
+    if (nextRest === rest) return;
     if (timer.live)
       void timer.send(
         'select-phase',
-        rest ? (phase === 'long-break' ? 'long-break' : 'short-break') : 'focus',
+        nextRest ? (phase === 'long-break' ? 'long-break' : 'short-break') : 'focus',
       );
     else {
-      setDemoRest(rest);
+      setDemoRest(nextRest);
       setDemoState('idle');
     }
   }
@@ -144,81 +131,91 @@ export function FocusTimer({
         />
         {onMini && (
           <button className="mini-launch" onClick={onMini}>
-            <Minimize2 size={15} aria-hidden="true" />
-            <span>Mini timer</span>
+            <PixelIcon name="minimize" size={12} />
+            <span>mini timer</span>
           </button>
         )}
       </div>
-      <div
-        ref={phaseMotion}
-        className="clean-time"
-        data-state={state}
-        aria-label={timer.live ? names[phase] : `${names[phase]}, demonstração`}
+      <ChronosAstrolabe
+        progress={timer.live ? presentation.progress : demoState === 'running' ? 35 : 0}
+        freeMode={phase === 'free'}
+        running={state === 'running'}
+        rest={rest}
+        cycle={cycle}
+        cycleLength={cycleLength}
+        singleFocus={Boolean(timer.live && timer.value.singleFocus)}
+        completedFocus={completedFocus}
+        reduced={reduce}
+        currentSecond={seconds % 60}
       >
-        <span className="time-label">{rest ? names[phase] : 'Tempo de foco'}</span>
-        <span className="clean-digits" aria-live="off">
-          {minutesText}
-          <span>:</span>
-          {secondsText}
-        </span>
-        {timer.live && (
-          <FinishEstimate now={timer.civilNow} state={state} remaining={timer.remaining} />
-        )}
-        <span className="time-state" role={timer.live ? 'status' : undefined}>
-          <i />
-          {label}
-        </span>
-      </div>
-      <div className="clean-progress" aria-hidden="true">
-        <i
-          style={
-            timer.live
-              ? {
-                  width: `${Math.min(100, timer.value.durationMs ? ((timer.value.durationMs - (timer.remaining ?? 0)) / timer.value.durationMs) * 100 : 0)}%`,
-                }
-              : undefined
-          }
-        />
-      </div>
-      <div className="clean-cycle" data-single={timer.live && timer.value.singleFocus}>
-        <span className="cycle-steps" aria-hidden="true">
-          {Array.from({ length: cycleLength }, (_, index) => index + 1).map((index) => (
-            <i key={index} data-active={index === cycle} />
-          ))}
-        </span>
-        <span className="cycle-label">
-          {timer.live && timer.value.singleFocus ? (
-            'Foco único'
-          ) : (
-            <>
-              Foco <strong>{cycle}</strong> <span>de {cycleLength}</span>
-            </>
+        <div
+          ref={phaseMotion}
+          className="clean-time"
+          data-state={state}
+          aria-label={timer.live ? phaseLabel : `${phaseLabel}, demonstração`}
+        >
+          <span className="time-label">{phase === 'focus' ? 'tempo de foco' : phaseLabel}</span>
+          <SlotDigits
+            minutesText={minutesText}
+            secondsText={secondsText}
+            running={state === 'running'}
+            reduced={reduce}
+          />
+          {timer.live && (
+            <FinishEstimate now={timer.civilNow} state={state} remaining={timer.remaining} />
           )}
-        </span>
-      </div>
-      <div className="clean-controls">
-        <button
+          <span className="time-state" role={timer.live ? 'status' : undefined}>
+            <i />
+            {status}
+          </span>
+        </div>
+      </ChronosAstrolabe>
+
+      <motion.div
+        className="clean-controls"
+        layout={active && !reduce ? 'position' : false}
+        layoutDependency={rest}
+        transition={{ layout: { duration: 0.2, ease: 'easeOut' } }}
+      >
+        <motion.button
           ref={primaryRef}
           className="clean-primary"
           disabled={timer.live && !timer.ready}
           aria-disabled={timer.live && timer.busy}
+          whileTap={
+            reduce || (timer.live && (!timer.ready || timer.busy)) ? undefined : { x: 1, y: 1 }
+          }
+          transition={{ duration: 0.06, ease: 'linear' }}
           onClick={() => {
             void primary();
           }}
         >
           <span ref={actionMotion}>
-            {state === 'running' ? (
-              <Pause size={18} fill="currentColor" />
-            ) : (
-              <Play size={18} fill="currentColor" />
-            )}
-            {timer.live && !timer.ready
-              ? timer.unavailable
-                ? 'Temporizador indisponível'
-                : 'Carregando sessão…'
-              : action}
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={`${state}:${rest}:${actionLabel}`}
+                className="clean-primary-content"
+                initial={reduce ? false : { opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? undefined : { opacity: 0, y: -3 }}
+                transition={{ duration: reduce ? 0 : 0.14, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {state === 'running' ? (
+                  <PixelIcon name="pause" size={12} />
+                ) : (
+                  <PixelIcon name="play" size={12} />
+                )}
+                <span>
+                  {timer.live && !timer.ready
+                    ? timer.unavailable
+                      ? 'temporizador indisponível'
+                      : 'carregando sessão…'
+                    : actionLabel}
+                </span>
+              </motion.span>
+            </AnimatePresence>
           </span>
-        </button>
+        </motion.button>
         <div className="focus-secondary-actions">
           <button
             className="clean-reset"
@@ -243,31 +240,90 @@ export function FocusTimer({
               else setDemoState('idle');
             }}
           >
-            <RotateCcw size={14} aria-hidden="true" />
+            <PixelIcon name="reset" size={12} />
             {timer.live
               ? recovering
-                ? 'Descartar sessão'
-                : 'Encerrar sessão'
-              : 'Reiniciar prévia'}
+                ? 'descartar sessão'
+                : 'encerrar sessão'
+              : 'reiniciar prévia'}
           </button>
           <FocusCycleActions timer={timer} />
+          {onReview && timer.live && completedFocus && (
+            <button className="focus-routine-return" onClick={onReview}>
+              ver minha rotina
+            </button>
+          )}
         </div>
-      </div>
+      </motion.div>
+      <AnimatePresence initial={false}>
+        {(showIntentionInput || savedIntention) && (
+          <motion.div
+            key={showIntentionInput ? 'intention-input' : 'intention-saved'}
+            className="focus-intention-slot"
+            initial={reduce ? false : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: reduce ? 0 : 0.16, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {showIntentionInput ? (
+              <div className="focus-intention-box">
+                <PixelIcon name="prompt" size={12} className="focus-intention-icon" />
+                <input
+                  type="text"
+                  className="focus-intention-input"
+                  maxLength={100}
+                  value={intentionDraft}
+                  disabled={timer.live && (!timer.ready || timer.busy)}
+                  onChange={(event) => setIntentionDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && !event.nativeEvent.isComposing && !event.repeat) {
+                      event.preventDefault();
+                      void primary();
+                    }
+                  }}
+                  placeholder="o que você vai estudar? (opcional)"
+                  aria-label="intenção deste foco"
+                />
+              </div>
+            ) : savedIntention ? (
+              <p className="focus-intention-active" title={savedIntention}>
+                <PixelIcon name="prompt" size={12} />
+                <span>{savedIntention}</span>
+              </p>
+            ) : null}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {timer.value.autoAdvance && !timer.value.singleFocus && (
+          <motion.p
+            key="advance-mode"
+            className="focus-advance-mode"
+            initial={reduce ? false : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: reduce ? 0 : 0.16, ease: [0.16, 1, 0.3, 1] }}
+          >
+            ciclo automático · até {cycleLength} {cycleLength === 1 ? 'foco' : 'focos'}
+          </motion.p>
+        )}
+      </AnimatePresence>
       {confirm && (
-        <AppDialog alert title="Encerrar sessão" onCancel={() => setConfirm(false)}>
-          <p>Encerrar esta sessão? O tempo parcial não será contado como foco concluído.</p>
+        <AppDialog surfaceRef={exit.surface} alert title="encerrar sessão" onCancel={exit.dismiss}>
+          <p>encerrar esta sessão? o tempo parcial não será contado como foco concluído.</p>
           <div className="dialog-actions">
-            <button autoFocus onClick={() => setConfirm(false)}>
-              Continuar sessão
+            <button autoFocus onClick={exit.dismiss}>
+              continuar sessão
             </button>
             <button
-              data-primary="true"
+              data-danger="true"
               onClick={() => {
                 setConfirm(false);
                 void timer.send(recovering ? 'discard' : 'cancel');
               }}
             >
-              Encerrar
+              encerrar
             </button>
           </div>
         </AppDialog>

@@ -5,6 +5,7 @@ export const maintenanceStatusSchema = z
   .strict();
 export interface MaintenanceAPI {
   status: () => Promise<z.infer<typeof maintenanceStatusSchema>>;
+  onBackupChanged: (listener: () => void) => () => void;
   openBackups: () => Promise<void>;
   exportCSV: () => Promise<'saved' | 'canceled' | 'busy'>;
 }

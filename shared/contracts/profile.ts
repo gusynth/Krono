@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const avatarIds = [
+const retiredAvatarIds = [
   'brasa',
   'musgo',
   'nimbo',
@@ -14,6 +14,27 @@ export const avatarIds = [
   'coruja',
   'coelho',
 ] as const;
+export const dungeonAvatarIds = [
+  'trinco',
+  'cocheira',
+  'rosacea',
+  'calha',
+  'contraforte',
+  'goblin',
+  'fuso',
+  'umbal',
+  'gonzal',
+  'estante',
+  'sarrafo',
+  'lacuna',
+  'roldana',
+  'palimpsesto',
+  'mao-fria',
+  'vao-cego',
+] as const;
+
+const avatarIds = [...retiredAvatarIds, ...dungeonAvatarIds] as const;
+
 export const profileSchema = z
   .object({
     name: z

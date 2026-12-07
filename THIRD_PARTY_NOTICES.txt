@@ -1,0 +1,7 @@
+# Componentes de terceiros
+
+O Krono usa Tauri, React, TypeScript, Vite, SQLite via rusqlite, Motion, Lucide e Zod. Cada componente mantém sua própria licença.
+
+- **Jersey 15 e JetBrains Mono:** SIL Open Font License 1.1. As fontes são distribuídas com o aplicativo. [Jersey 15](public/licenses/Jersey15.txt) · [JetBrains Mono](public/licenses/JetBrainsMono.txt)
+- **Dependências da interface:** os avisos disponíveis no pacote estão em [public/licenses/dependencies](public/licenses/dependencies).
+- **Dependências Rust:** as versões distribuídas estão registradas em [Cargo.lock](src-tauri/Cargo.lock).

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="16" viewBox="0 0 920 16" role="presentation" aria-hidden="true">
+  <g shape-rendering="crispEdges">
+    <rect x="0" y="7" width="440" height="1" fill="#222222"/>
+    <rect x="480" y="7" width="440" height="1" fill="#222222"/>
+    <rect x="448" y="7" width="4" height="2" fill="#4A4A4A"/>
+    <rect x="458" y="5" width="4" height="6" fill="#34D374"/>
+    <rect x="468" y="7" width="4" height="2" fill="#4A4A4A"/>
+  </g>
+</svg>

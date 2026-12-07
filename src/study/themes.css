@@ -243,6 +243,9 @@ html:has([data-mini='true']) {
   pointer-events: none;
   flex-shrink: 0;
 }
+html[data-native-frame='true'] .mini-toolbar {
+  padding-right: 4px;
+}
 .mini-brand {
   display: inline-flex;
   align-items: center;

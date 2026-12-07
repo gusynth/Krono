@@ -81,13 +81,16 @@ export function useFocusTimer(active: boolean) {
   const extra =
     api && !unavailable && value.state === 'running' ? Math.max(0, now - anchor.current) : 0;
   const remaining = value.remainingMs === null ? null : Math.max(0, value.remainingMs - extra);
+  const sending = useRef(false);
   async function send(
     action: TimerCommand['action'],
     phase?: TimerCommand['phase'],
     configuration?: TimerConfiguration,
     singleFocus?: boolean,
+    intention?: string | null,
   ) {
-    if (busy || !api) return false;
+    if (sending.current || busy || !api) return false;
+    sending.current = true;
     setBusy(true);
     setError(null);
     const latest = current.current;
@@ -101,6 +104,7 @@ export function useFocusTimer(active: boolean) {
           ...(phase ? { phase } : {}),
           ...(configuration ? { configuration } : {}),
           ...(singleFocus !== undefined ? { singleFocus } : {}),
+          ...(intention !== undefined ? { intention } : {}),
         }),
       );
       if (acceptsTimerSnapshot(current.current, reply.snapshot, action === 'retry')) {
@@ -121,6 +125,7 @@ export function useFocusTimer(active: boolean) {
       );
       return false;
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }

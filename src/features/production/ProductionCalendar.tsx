@@ -6,9 +6,11 @@ const intensities = [0, 16, 30, 78, 100];
 
 export function ProductionCalendar({
   days,
+  selectedDate,
   onDay,
 }: {
   days: ProductionSnapshot['daysData'];
+  selectedDate?: string;
   onDay: (date: string) => void;
 }) {
   const [focused, setFocused] = useState('');
@@ -18,11 +20,13 @@ export function ProductionCalendar({
     long = days.length > 35;
   const maximum = Math.max(1, ...days.map((day) => day.durationMs));
   return (
-    <section className="production-days" aria-label="Foco por dia">
-      <h2>Foco concluído por dia</h2>
+    <section className="production-days" aria-label="constância no período">
+      <header className="production-panel-head">
+        <h2>constância em {days.length} {days.length === 1 ? 'dia' : 'dias'}</h2>
+      </header>
       <div className="production-calendar-grid">
         <div className="production-weekdays" hidden={long} aria-hidden="true">
-          {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((day, index) => (
+          {['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((day, index) => (
             <span key={index}>{day}</span>
           ))}
         </div>
@@ -76,8 +80,9 @@ export function ProductionCalendar({
                 onClick={() => onDay(day.date)}
                 aria-label={`Ver sessões de ${dateLabel(day.date)}: ${durationLabel(day.durationMs)}`}
                 key={day.date}
-                title={`${dateLabel(day.date)} — ${durationLabel(day.durationMs)}`}
+                title={`${dateLabel(day.date)} · ${durationLabel(day.durationMs)}`}
                 data-empty={!day.durationMs}
+                data-selected={selectedDate === day.date || undefined}
                 style={
                   level
                     ? {
@@ -93,8 +98,8 @@ export function ProductionCalendar({
           })}
         </div>
       </div>
-      <div className="production-intensity" aria-label="Quatro intensidades relativas de foco">
-        <span>Menos foco</span>
+      <div className="production-intensity" aria-label="quatro intensidades relativas de foco">
+        <span>menos</span>
         {intensities.map((level) => (
           <i
             key={level}
@@ -106,13 +111,9 @@ export function ProductionCalendar({
             }}
           />
         ))}
-        <span>Mais foco</span>
+        <span>mais</span>
       </div>
-      <p className="habit-caption">
-        {long ? 'Semanas em colunas, de segunda a domingo. ' : 'Cada célula representa um dia. '}
-        Intensidade relativa ao maior tempo do período; vazio indica ausência de foco concluído.
-      </p>
-      <HistoryDisclosure title="Consultar dias em lista">
+      <HistoryDisclosure title="consultar dias em lista">
         {() => (
           <ol className="habit-history">
             {days.map((day) => (

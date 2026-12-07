@@ -1,5 +1,7 @@
+import { flushSync } from 'react-dom';
+import { applyPopoverPosition, dismissPopoverOnEscape, usePopoverPosition } from './usePopoverPosition';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { PixelIcon } from './PixelIcons';
 import { addDays } from '../../shared/domain/habits';
 import {
   displayDate,
@@ -41,8 +43,7 @@ export function DateField({
   disabled?: boolean;
   onChange: (date: string) => void;
 }) {
-  const id = useId(),
-    anchor = `--date-${id.replace(/\W/g, '')}`;
+  const id = useId();
   const popup = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
     input = useRef<HTMLInputElement>(null),
@@ -57,6 +58,7 @@ export function DateField({
   useEffect(() => {
     if (edit.source !== value) input.current?.setCustomValidity('');
   }, [value, edit.source]);
+  usePopoverPosition(open, popup, trigger, 8);
   useLayoutEffect(() => {
     if (open && moveFocus.current) {
       moveFocus.current = false;
@@ -114,7 +116,7 @@ export function DateField({
     next = shiftMonth(cursor, 1);
   return (
     <div className="date-field">
-      <div className="date-control" style={{ anchorName: anchor }}>
+      <div className="date-control">
         <input
           ref={input}
           type="text"
@@ -160,7 +162,7 @@ export function DateField({
           popoverTarget={id}
           disabled={disabled}
         >
-          <CalendarDays size={17} aria-hidden="true" />
+          <PixelIcon name="calendar" size={12} />
         </button>
       </div>
       {error && (
@@ -172,18 +174,28 @@ export function DateField({
         id={id}
         ref={popup}
         popover="auto"
+        data-viewport-popover
         role="dialog"
         aria-label={`Calendário: ${label}`}
         className="date-popover"
-        style={{ positionAnchor: anchor }}
         onBeforeToggle={(event) => {
-          if ((event.nativeEvent as ToggleEvent).newState === 'open') {
-            setCursor(value || today);
+          const nextOpen = (event.nativeEvent as ToggleEvent).newState === 'open';
+          if (nextOpen) {
+            flushSync(() => {
+              setCursor(value || today);
+              setOpen(true);
+            });
+            if (popup.current && trigger.current) {
+              applyPopoverPosition(popup.current, trigger.current, 6);
+            }
             moveFocus.current = true;
           }
         }}
         onToggle={(event) => setOpen((event.nativeEvent as ToggleEvent).newState === 'open')}
-        onKeyDown={keyboard}
+        onKeyDown={(event) => {
+          dismissPopoverOnEscape(event, trigger.current);
+          if (!event.defaultPrevented) keyboard(event);
+        }}
       >
         {open && (
           <>
@@ -194,7 +206,7 @@ export function DateField({
                 disabled={previous === cursor || (!!min && previous.slice(0, 7) < min.slice(0, 7))}
                 onClick={() => setCursor(min && previous < min ? min : previous)}
               >
-                <ChevronLeft size={17} />
+                <PixelIcon name="chevron-left" size={12} />
               </button>
               <h3 aria-live="polite">{monthName(cursor)}</h3>
               <button
@@ -203,7 +215,7 @@ export function DateField({
                 disabled={next === cursor || (!!max && next.slice(0, 7) > max.slice(0, 7))}
                 onClick={() => setCursor(max && next > max ? max : next)}
               >
-                <ChevronRight size={17} />
+                <PixelIcon name="chevron-right" size={12} />
               </button>
             </div>
             <div role="grid" aria-label={monthName(cursor)}>
