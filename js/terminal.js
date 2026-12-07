@@ -47,7 +47,7 @@
       },
     ],
     recursos: [
-      { cls: 'is-green', text: ':: o que vem no krono v1.1.96' },
+      { cls: 'is-green', text: ':: o que vem no krono v1.0.1 Nocturne' },
       { cls: 'is-note', text: '  [1] temporizador com foco, pausas, modo livre e menu 16-bit na bandeja' },
       { cls: 'is-note', text: '  [2] aviso flutuante krono.notify sem roubar o foco do teclado' },
       { cls: 'is-note', text: '  [3] hábitos diários ligados ao seu tempo real de estudo' },
